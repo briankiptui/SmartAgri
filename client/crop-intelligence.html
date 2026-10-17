@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#143d2b">
+    <title>Crop Intelligence | Smart Agriculture</title>
+    <link rel="stylesheet" href="css/crop-intelligence.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="dashboard.html" aria-label="Smart Agriculture dashboard">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48" role="img"><path d="M24 39V23"/><path d="M24 28C11 28 7 19 8 9c11-1 21 5 20 17"/><path d="M24 23C24 12 32 6 42 7c1 11-5 19-18 20"/><path d="M24 38c-7 0-12-3-15-8"/></svg>
+            </span>
+            <span class="brand-copy"><strong>Smart<span>Agri</span></strong><small>FARMER INTELLIGENCE</small></span>
+        </a>
+
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="side-nav">
+            <a class="nav-link" href="dashboard.html"><span class="nav-glyph">⌂</span><span>Dashboard</span></a>
+            <a class="nav-link" href="farms.html"><span class="nav-glyph">▤</span><span>My Farms</span></a>
+            <a class="nav-link" href="crops.html"><span class="nav-glyph">♧</span><span>My Crops</span></a>
+            <a class="nav-link active" href="crop-intelligence.html" aria-current="page"><span class="nav-glyph">✳</span><span>Crop Intelligence</span><span class="nav-active-dot"></span></a>
+            <a class="nav-link" href="weather.html"><span class="nav-glyph">☼</span><span>Weather</span></a>
+            <a class="nav-link" href="alerts.html"><span class="nav-glyph">♧</span><span>Alerts</span></a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-help">
+            <span class="help-icon">✦</span>
+            <strong>Grow with insight</strong>
+            <p>Use field observations and weather context to make more informed decisions.</p>
+        </div>
+        <div class="nav-caption nav-caption-system">SYSTEM</div>
+        <nav class="side-nav side-nav-bottom">
+            <button class="nav-link nav-button" type="button" id="settingsBtn"><span class="nav-glyph">⚙</span><span>Settings</span></button>
+            <button class="nav-link nav-button logout-link" type="button" id="logoutBtn"><span class="nav-glyph">↗</span><span>Log out</span></button>
+        </nav>
+        <div class="sidebar-foot">SMART AGRICULTURE PORTAL <span>•</span> v1.0</div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong>Crop Intelligence</strong></div>
+            <div class="topbar-right">
+                <span class="live-status"><span></span> SYSTEM ONLINE</span>
+                <div class="profile-chip">
+                    <span class="profile-avatar" id="farmerAvatar">F</span>
+                    <span class="profile-copy"><strong id="farmerName">Farmer</strong><small id="farmerMeta">Farmer account</small></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <section class="page-heading">
+                <div>
+                    <p class="eyebrow"><span class="eyebrow-line"></span> FIELD MONITORING</p>
+                    <h1>Crop <span>Intelligence</span></h1>
+                    <p class="page-subtitle">Inspect plant health, review environmental conditions, and turn field observations into your next best action.</p>
+                </div>
+                <button class="button button-outline" id="refreshPageBtn" type="button"><span class="button-icon">↻</span> Refresh data</button>
+            </section>
+
+            <section class="intro-banner" aria-label="Crop intelligence introduction">
+                <div class="intro-copy">
+                    <span class="intro-tag"><span class="sparkle">✦</span> SMART FIELD INSIGHTS</span>
+                    <h2>A healthier harvest<br><em>starts with observation.</em></h2>
+                    <p>Use a clear photo to check for possible plant health issues, then combine those findings with local weather context.</p>
+                    <div class="intro-trust"><span class="trust-check">✓</span> Photo assessment <span class="trust-divider">·</span> Weather context <span class="trust-divider">·</span> Practical next steps</div>
+                </div>
+                <div class="intro-art" aria-hidden="true">
+                    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+                    <div class="art-sun"></div>
+                    <svg class="art-leaf leaf-a" viewBox="0 0 160 220"><path d="M80 207C77 141 64 82 22 32 76 22 125 50 132 99 138 144 104 177 80 207Z"/><path d="M80 207C83 145 100 96 132 99"/><path d="M76 157 47 106M88 133 116 89M69 117 52 68"/></svg>
+                    <svg class="art-leaf leaf-b" viewBox="0 0 160 220"><path d="M80 207C78 150 45 105 21 83 34 34 80 14 119 39 151 60 139 114 80 207Z"/><path d="M80 207C89 142 110 88 119 39M85 167 42 117M98 124 130 86"/></svg>
+                    <div class="art-glass-card"><span class="art-card-icon">✦</span><span><strong>Observe early</strong><small>Act with more confidence</small></span><span class="art-card-arrow">↗</span></div>
+                </div>
+            </section>
+
+            <section class="context-bar">
+                <div class="context-icon">♧</div>
+                <div class="context-label"><strong>What are you checking?</strong><small>Select one of your crops, or scan a plant that isn't registered.</small></div>
+                <div class="context-select-wrap"><label class="sr-only" for="cropSelect">Crop to assess</label><select id="cropSelect"><option value="">Any plant — not registered</option></select><span class="select-chevron">⌄</span></div>
+                <div class="context-record" id="cropRecordState"><span class="record-dot"></span><span id="cropRecordText">General photo assessment</span></div>
+            </section>
+
+            <section class="metric-grid" aria-label="Current crop indicators">
+                <article class="metric-card metric-main">
+                    <div class="metric-icon icon-green">☼</div><div class="metric-content"><span class="metric-label">AIR TEMPERATURE</span><strong id="metricTemperature">—</strong><small id="metricTemperatureNote">Select a registered crop for weather</small></div><span class="metric-corner">°C</span>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon icon-blue">≈</div><div class="metric-content"><span class="metric-label">RELATIVE HUMIDITY</span><strong id="metricHumidity">—</strong><small id="metricHumidityNote">Weather data not loaded</small></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon icon-amber">✺</div><div class="metric-content"><span class="metric-label">ENVIRONMENTAL RISK</span><strong class="metric-word" id="metricDiseaseRisk">Not assessed</strong><small id="metricDiseaseRiskNote">Weather risk, not diagnosis</small></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon icon-purple">↗</div><div class="metric-content"><span class="metric-label">WIND SPEED</span><strong id="metricWind">—</strong><small id="metricWindNote">Current conditions</small></div>
+                </article>
+            </section>
+
+            <section class="workspace-grid">
+                <div class="left-column">
+                    <article class="panel scan-panel">
+                        <div class="panel-heading">
+                            <div class="panel-title-group"><span class="section-index">01</span><div><h2>Plant health scan</h2><p>Take a fresh photo or upload an image of the affected area.</p></div></div>
+                            <span class="panel-status"><span></span> IMAGE ANALYSIS</span>
+                        </div>
+
+                        <div class="photo-stage" id="photoStage">
+                            <div class="stage-decoration decoration-one"></div><div class="stage-decoration decoration-two"></div>
+                            <div class="photo-empty" id="photoEmptyState">
+                                <div class="upload-illustration"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="15" width="46" height="36" rx="7"/><circle cx="32" cy="33" r="10"/><circle cx="32" cy="33" r="4"/><path d="M20 15l4-6h16l4 6"/></svg></div>
+                                <h3>Your plant, in focus</h3>
+                                <p>Frame a leaf, stem, fruit, or other affected plant part in good natural light.</p>
+                                <div class="file-types"><span>JPG</span><span>PNG</span><span>WEBP</span><span>UP TO 8 MB</span></div>
+                            </div>
+                            <video id="cameraPreview" autoplay muted playsinline aria-label="Live camera preview"></video>
+                            <img id="photoPreview" alt="Selected plant photograph preview">
+                            <canvas id="cameraCanvas"></canvas>
+                            <div class="stage-image-label" id="stageImageLabel"><span>✓</span> Photo ready for assessment</div>
+                        </div>
+
+                        <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+                        <div class="capture-toolbar">
+                            <div class="capture-actions">
+                                <button class="button button-soft" type="button" id="openCameraBtn"><span class="button-icon">◎</span> Open live camera</button>
+                                <button class="button button-soft" type="button" id="deviceCameraBtn"><span class="button-icon">＋</span> Camera / gallery</button>
+                                <button class="button button-quiet" type="button" id="stopCameraBtn" hidden>Stop camera</button>
+                                <button class="button button-quiet" type="button" id="clearPhotoBtn" hidden>Remove photo</button>
+                            </div>
+                            <div class="capture-live-controls" id="cameraControls" hidden><span class="camera-live-dot"></span><span>Camera is live</span><button class="button button-primary button-small" id="capturePhotoBtn" type="button">Capture photo</button></div>
+                        </div>
+                        <div class="photo-hint" id="photoHint"><span class="hint-icon">i</span><span>For better results, photograph one affected plant part clearly and avoid blurry or very dark images.</span></div>
+
+                        <div class="scan-form-grid">
+                            <div class="form-field"><label for="plantName">Plant / crop name <span>OPTIONAL</span></label><input type="text" id="plantName" maxlength="100" placeholder="e.g. avocado, cassava, kale, maize"><small>For an unregistered plant, this is a label only—not species verification.</small></div>
+                            <div class="form-field"><label for="scanNotes">What have you noticed? <span>OPTIONAL</span></label><input type="text" id="scanNotes" maxlength="180" placeholder="e.g. yellow spots, curled leaves, wilting"><small>Observation notes are for your reference and aren't used as a diagnosis.</small></div>
+                        </div>
+
+                        <div class="scan-footer">
+                            <div class="privacy-note"><span class="privacy-lock">♢</span><span>Your photo is sent to the configured image-analysis provider. It is not saved to this server's disk by this route.</span></div>
+                            <button class="button button-primary button-analyze" id="analyzePhotoBtn" type="button" disabled><span class="button-icon">✦</span> Analyze plant photo <span class="button-arrow">→</span></button>
+                        </div>
+                        <div class="inline-status" id="scanStatus" role="status" aria-live="polite"></div>
+                    </article>
+
+                    <article class="panel results-panel" id="resultsPanel">
+                        <div class="panel-heading results-heading">
+                            <div class="panel-title-group"><span class="section-index">02</span><div><h2>Assessment results</h2><p>Possible health issues suggested by the image model.</p></div></div>
+                            <span class="result-badge result-badge-neutral" id="resultStatusBadge">AWAITING PHOTO</span>
+                        </div>
+                        <div class="results-empty" id="resultsEmpty"><div class="results-empty-icon">✧</div><div><strong>Your results will appear here</strong><p>Capture or upload a plant photo, then choose <b>Analyze plant photo</b>.</p></div></div>
+                        <div class="results-output" id="resultsOutput" hidden></div>
+                    </article>
+                </div>
+
+                <div class="right-column">
+                    <article class="panel weather-panel">
+                        <div class="panel-heading panel-heading-compact"><div><span class="mini-eyebrow">FIELD CONDITIONS</span><h2>Weather context</h2></div><span class="weather-icon-large">☼</span></div>
+                        <div class="weather-location"><span class="location-pin">⌖</span><span id="weatherLocation">Select a crop to view its farm weather</span></div>
+                        <div class="weather-current"><div><span class="weather-condition" id="weatherCondition">Weather data unavailable</span><strong id="weatherBigTemperature">—°C</strong><span class="feels-like" id="weatherFeelsLike">Current observations</span></div><div class="weather-sun">☼</div></div>
+                        <div class="weather-stats"><div><span>Humidity</span><strong id="weatherHumidity">—</strong></div><div><span>Wind</span><strong id="weatherWind">—</strong></div><div><span>Cloud cover</span><strong id="weatherClouds">—</strong></div></div>
+                        <div class="weather-risk-block"><div class="risk-header"><span>Environmental disease risk</span><strong id="weatherRiskLabel" class="risk-pill risk-unknown">Not assessed</strong></div><p id="weatherRiskText">Choose a registered crop to load weather-based risk context. You can still analyze any plant photo without a crop record.</p></div>
+                        <button class="button button-outline button-full" id="refreshWeatherBtn" type="button">↻ Refresh weather context</button>
+                        <p class="panel-footnote">Weather-based risk is not a disease diagnosis. Conditions can vary across a farm and between plant varieties.</p>
+                    </article>
+
+                    <article class="panel actions-panel">
+                        <div class="panel-heading panel-heading-compact"><div><span class="mini-eyebrow">FIELD CHECKLIST</span><h2>Recommended next steps</h2></div><span class="action-icon">✓</span></div>
+                        <div id="recommendationsEmpty" class="recommendations-empty"><div class="check-ring">✓</div><p>Weather-based actions will appear here after a crop is selected.</p></div>
+                        <div class="recommendation-list" id="recommendationList" hidden></div>
+                    </article>
+
+                    <article class="safety-note">
+                        <span class="safety-icon">!</span><div><strong>Use results thoughtfully</strong><p>AI suggestions are preliminary. Confirm disease and treatment with a qualified agricultural adviser before applying pesticides. Always follow the product label and local requirements.</p></div>
+                    </article>
+                </div>
+            </section>
+
+
+            <!-- Smart Planting Advisor: independent of plant photo diagnosis -->
+            <section class="planting-advisor" id="plantingAdvisor" aria-labelledby="plantingAdvisorTitle">
+                <div class="advisor-header">
+                    <div><p class="eyebrow"><span class="eyebrow-line"></span> ENVIRONMENTAL INTELLIGENCE</p>
+                        <h2 id="plantingAdvisorTitle">Smart <span>Planting Advisor</span></h2>
+                        <p>Check short-term conditions and compare preliminary crop suitability for your location.</p>
+                    </div>
+                    <span class="advisor-chip">◉ WEATHER-BASED SCREENING</span>
+                </div>
+                <div class="advisor-grid">
+                    <article class="panel advisor-input-panel">
+                        <div class="panel-heading"><div class="panel-title-group"><span class="section-index">03</span><div><h2>Scan your environment</h2><p>Allow GPS or enter coordinates manually. Soil details are optional.</p></div></div></div>
+                        <div class="advisor-fields">
+                            <div class="form-field"><label for="advisorLatitude">Latitude</label><input id="advisorLatitude" type="number" min="-90" max="90" step="any" placeholder="e.g. 0.47" required></div>
+                            <div class="form-field"><label for="advisorLongitude">Longitude</label><input id="advisorLongitude" type="number" min="-180" max="180" step="any" placeholder="e.g. 35.97" required></div>
+                            <div class="form-field"><label for="advisorSoilPH">Soil pH <span>OPTIONAL</span></label><input id="advisorSoilPH" type="number" min="0" max="14" step="0.1" placeholder="e.g. 6.5"></div>
+                            <div class="form-field"><label for="advisorSoilType">Soil type <span>OPTIONAL</span></label><select id="advisorSoilType"><option value="">Unknown / not tested</option><option value="sandy">Sandy</option><option value="sandy loam">Sandy loam</option><option value="loam">Loam</option><option value="clay loam">Clay loam</option><option value="clay">Clay</option></select></div>
+                        </div>
+                        <div class="advisor-actions"><button type="button" class="button button-soft" id="advisorGpsBtn">⌖ Use my GPS location</button><button type="button" class="button button-primary" id="advisorScanBtn">✦ Analyze environment →</button></div>
+                        <p class="advisor-note">GPS needs permission and HTTPS or localhost. Coordinates are sent to the weather service for analysis. Soil measurements are not detected by GPS.</p>
+                        <div id="advisorStatus" class="inline-status" role="status" aria-live="polite"></div>
+                    </article>
+                    <article class="panel advisor-summary-panel" aria-labelledby="advisorSummaryTitle">
+                        <div class="panel-heading"><div class="panel-title-group"><span class="section-index">04</span><div><h2 id="advisorSummaryTitle">Environmental outlook</h2><p>Current conditions and short-term forecast.</p></div></div></div>
+                        <div class="advisor-metrics"><div><small>Current temperature</small><strong id="advisorTemperature">—</strong></div><div><small>Humidity</small><strong id="advisorHumidity">—</strong></div><div><small>7-day rainfall</small><strong id="advisorRainfall">—</strong></div><div><small>Forecast window</small><strong id="advisorDays">—</strong></div></div>
+                        <div id="advisorRisks" class="advisor-risk-list"><p class="advisor-placeholder">Run a scan to see forecast-based environmental risks.</p></div>
+                    </article>
+                </div>
+                <article class="panel advisor-results-panel" id="advisorResultsPanel" hidden>
+                    <div class="panel-heading"><div class="panel-title-group"><span class="section-index">05</span><div><h2>Suggested crops</h2><p>Scores are preliminary screening indicators, not crop-success probabilities.</p></div></div></div>
+                    <div id="advisorRecommendations" class="advisor-recommendations"></div>
+                    <div class="advisor-forecast-wrap"><h3>Daily forecast</h3><div class="advisor-forecast-scroll"><table class="advisor-forecast-table"><thead><tr><th>Date</th><th>High</th><th>Low</th><th>Rainfall</th><th>Rain chance</th></tr></thead><tbody id="advisorForecastRows"></tbody></table></div></div>
+                    <p class="advisor-disclaimer">A 16-day forecast cannot predict the entire growing season. Verify seasonal rainfall, soil fertility, water supply and local agronomic advice before planting.</p>
+                </article>
+            </section>
+
+            <footer class="page-footer"><span>SMARTAGRI <b>•</b> CROP INTELLIGENCE</span><span>Observe early. Respond wisely.</span></footer>
+        </div>
+    </main>
+</div>
+<script src="js/crop-intelligence.js"></script>
+</body>
+</html>

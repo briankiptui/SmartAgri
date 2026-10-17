@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174532">
+  <title>My Crops | SmartAgri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/crops.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="icon-rail" aria-label="Main navigation">
+    <a href="dashboard.html" class="rail-brand" title="SmartAgri home" aria-label="SmartAgri home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41V25M24 30C11 29 7 19 8 9c11-1 21 5 20 18M24 24C24 12 33 6 42 7c1 11-6 19-18 20"/></svg>
+    </a>
+    <nav class="rail-links" aria-label="Primary">
+      <a href="dashboard.html" title="Dashboard" aria-label="Dashboard"><span aria-hidden="true">⌂</span></a>
+      <a href="farms.html" title="My Farms" aria-label="My Farms"><span aria-hidden="true">▤</span></a>
+      <a href="crops.html" class="selected" aria-current="page" title="My Crops" aria-label="My Crops"><span aria-hidden="true">♧</span></a>
+      <a href="crop-intelligence.html" title="Crop Intelligence" aria-label="Crop Intelligence"><span aria-hidden="true">✳</span></a>
+      <a href="weather.html" title="Weather" aria-label="Weather"><span aria-hidden="true">☼</span></a>
+      <a href="alerts.html" title="Alerts" aria-label="Alerts"><span aria-hidden="true">⚑</span></a>
+    </nav>
+    <div class="rail-bottom">
+      <button type="button" id="settingsBtn" title="Account details" aria-label="Account details"><span aria-hidden="true">⚙</span></button>
+      <button type="button" id="logoutBtn" title="Log out" aria-label="Log out"><span aria-hidden="true">⇥</span></button>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="identity"><span class="tiny-label">SMART AGRICULTURE <b>/</b> FARMER WORKSPACE</span><strong>Crop management</strong></div>
+      <div class="topbar-actions"><span class="today" id="currentDate">—</span><button class="profile" id="profileButton" type="button" title="Account details"><span class="avatar" id="headerAvatar">F</span><span class="profile-meta"><strong id="headerUserName">Farmer</strong><small id="headerUserRole">Farmer account</small></span><span class="chevron" aria-hidden="true">⌄</span></button></div>
+    </header>
+
+    <nav class="workspace-tabs" aria-label="Workspace sections">
+      <a href="dashboard.html"><span>⌂</span> Overview</a>
+      <a href="farms.html"><span>▤</span> Farms</a>
+      <a href="crops.html" class="active" aria-current="page"><span>♧</span> Crops</a>
+      <a href="crop-intelligence.html"><span>✳</span> Crop intelligence</a>
+      <a href="weather.html"><span>☼</span> Weather</a>
+      <a href="alerts.html"><span>⚑</span> Alerts</a>
+    </nav>
+
+    <div class="page-content">
+      <section class="page-intro">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> FIELD OPERATIONS</div><h1>My crops<span class="heading-dot">.</span></h1><p>A clearer view of everything growing across your farms. Keep records accurate and spot what needs your attention.</p></div>
+        <div class="intro-buttons"><button type="button" id="refreshCropsBtn" class="btn btn-outline"><span aria-hidden="true">↻</span> Refresh</button><button type="button" id="openAddCropBtn" class="btn btn-primary"><span aria-hidden="true">＋</span> Add new crop</button></div>
+      </section>
+
+      <section class="metrics" aria-label="Crop overview">
+        <article class="metric"><div class="metric-head"><span>REGISTERED CROPS</span><i class="metric-icon green">♧</i></div><strong id="totalCrops">—</strong><p>Records in your workspace</p></article>
+        <article class="metric"><div class="metric-head"><span>FARMS WITH CROPS</span><i class="metric-icon teal">▤</i></div><strong id="farmsWithCrops">—</strong><p>Distinct farms represented</p></article>
+        <article class="metric"><div class="metric-head"><span>GROWING CROPS</span><i class="metric-icon olive">↗</i></div><strong id="growingCrops">—</strong><p>Not marked as harvested</p></article>
+        <article class="metric"><div class="metric-head"><span>HARVEST WINDOW</span><i class="metric-icon gold">◷</i></div><strong id="upcomingHarvests">—</strong><p>Due in the next 30 days</p></article>
+      </section>
+
+      <section class="records-panel" aria-labelledby="recordsHeading">
+        <div class="panel-header"><div><span class="section-kicker">CROP REGISTRY</span><h2 id="recordsHeading">Crop records</h2><p>Manage planting details and launch plant photo analysis.</p></div><span class="record-total" id="cropCountLabel">Loading…</span></div>
+        <div class="toolbar">
+          <label class="search-control"><span aria-hidden="true">⌕</span><input type="search" id="cropSearch" placeholder="Search crop, variety or farm…" aria-label="Search crop records"></label>
+          <label class="filter-control"><span class="sr-only">Filter by farm</span><select id="cropFarmFilter"><option value="all">All farms</option></select></label>
+          <label class="filter-control"><span class="sr-only">Filter by growth stage</span><select id="cropStageFilter"><option value="all">All growth stages</option></select></label>
+          <label class="filter-control sort-control"><span class="sr-only">Sort records</span><select id="cropSort"><option value="newest">Newest first</option><option value="name">Crop A–Z</option><option value="harvest">Harvest date</option></select></label>
+        </div>
+        <div class="table-scroll">
+          <table class="crop-table"><thead><tr><th>CROP / VARIETY</th><th>REGISTERED FARM</th><th>GROWTH STAGE</th><th>PLANTING DATE</th><th>EXPECTED HARVEST</th><th class="actions-head">ACTIONS</th></tr></thead><tbody id="cropsTableBody"><tr><td colspan="6" class="table-state">Loading your crops…</td></tr></tbody></table>
+        </div>
+        <div class="panel-footer"><span id="tableFootnote">Crop records come from your SmartAgri account.</span><a href="crop-intelligence.html">Open crop intelligence <span>↗</span></a></div>
+      </section>
+
+      <section class="lower-banner"><span class="lower-icon" aria-hidden="true">✳</span><div><strong>Check plant health with a photo</strong><p>Upload a clear image for an AI-generated assessment. Predictions need field verification before treatment.</p></div><a href="crop-intelligence.html" class="btn btn-light">Analyze plant <span>→</span></a></section>
+      <footer class="site-footer"><span>SMARTAGRI <b>•</b> CROP MANAGEMENT</span><span>Better crop records. Better farming decisions.</span></footer>
+    </div>
+  </main>
+</div>
+
+<div id="cropModal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cropModalTitle">
+  <div class="modal-card">
+    <div class="modal-head"><div><span class="section-kicker">CROP REGISTRY</span><h2 id="cropModalTitle">Add new crop</h2><p>Record a crop against one of your registered farms.</p></div><button id="closeCropModal" type="button" class="close-btn" aria-label="Close form">×</button></div>
+    <form id="cropForm" novalidate>
+      <input id="cropId" type="hidden">
+      <div class="form-fields">
+        <label class="field full">Farm <span>*</span><select id="cropFarmId" required><option value="">Select a farm</option></select></label>
+        <label class="field full">Crop name <span>*</span><input id="cropName" type="text" list="cropNameOptions" autocomplete="off" placeholder="Start typing a crop name, e.g. Maize" required><datalist id="cropNameOptions"></datalist></label>
+        <label class="field full">Variety <span>*</span><select id="cropVariety" aria-label="Select crop variety" required disabled><option value="">Select a crop name first</option></select></label>
+        <label class="field">Planting date <input id="plantingDate" type="date"></label>
+        <label class="field">Expected harvest <input id="expectedHarvestDate" type="date"></label>
+        <label class="field full">Growth stage <select id="growthStage"><option value="">Not specified</option><option>Seedling</option><option>Vegetative</option><option>Flowering</option><option>Fruiting</option><option>Grain Filling</option><option>Maturity</option><option>Harvest</option><option>Harvesting</option><option>Other</option></select></label>
+      </div>
+      <div id="cropFormMessage" class="form-message" role="alert"></div>
+      <div class="modal-actions"><button class="btn btn-outline" type="button" id="cancelCropBtn">Cancel</button><button class="btn btn-primary" type="submit" id="saveCropBtn">Save crop</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="accountModal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="accountTitle"><div class="modal-card account-card"><div class="modal-head"><div><span class="section-kicker">YOUR ACCOUNT</span><h2 id="accountTitle">Farmer details</h2></div><button type="button" class="close-btn" id="closeAccountBtn" aria-label="Close account details">×</button></div><dl class="account-list"><div><dt>Name</dt><dd id="accountName">Farmer</dd></div><div><dt>Farmer ID</dt><dd id="accountFarmerId">—</dd></div><div><dt>Email</dt><dd id="accountEmail">—</dd></div><div><dt>Role</dt><dd id="accountRole">Farmer</dd></div></dl></div></div>
+<div class="toast" id="cropsToast" role="status" aria-live="polite"></div>
+<script src="js/crops.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<a href="dashboard.html" class="brand">
+    <div class="brand-logo">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background -->
+            <rect width="64" height="64" rx="16" fill="#0f766e"/>
+
+            <!-- Sun -->
+            <circle cx="45" cy="19" r="7" fill="#fbbf24"/>
+
+            <!-- Sun rays -->
+            <g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
+                <line x1="45" y1="7" x2="45" y2="4"/>
+                <line x1="45" y1="34" x2="45" y2="31"/>
+                <line x1="33" y1="19" x2="30" y2="19"/>
+                <line x1="60" y1="19" x2="57" y2="19"/>
+            </g>
+
+            <!-- Ground -->
+            <path
+                d="M8 48 Q25 39 39 46 Q50 51 57 45"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+            />
+
+            <!-- Plant stem -->
+            <path
+                d="M30 48 C30 38 30 30 35 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="3"
+                stroke-linecap="round"
+            />
+
+            <!-- Left leaf -->
+            <path
+                d="M30 37 C21 36 17 31 17 25 C25 25 31 29 30 37Z"
+                fill="#34d399"
+            />
+
+            <!-- Right leaf -->
+            <path
+                d="M32 32 C35 24 41 21 48 22 C46 29 41 33 32 32Z"
+                fill="#22c55e"
+            />
+
+            <!-- Small soil -->
+            <path
+                d="M13 50 Q30 45 51 50"
+                fill="none"
+                stroke="#a7f3d0"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+        </svg>
+    </div>
+
+    <div class="brand-text">
+        <h1>Smart Agriculture</h1>
+        <span>Agricultural Intelligence Portal</span>
+    </div>
+</a>

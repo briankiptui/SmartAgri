@@ -1,0 +1,13 @@
+{
+  "name": "smart-agriculture-client",
+  "version": "1.0.0",
+  "description": "Smart Agriculture Farmer Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^2.4.0"
+  }
+}

@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#073d2d">
+<title>Smart Agriculture | Farmer Portal</title>
+
+<style>
+:root {
+    --green: #073d2d;
+    --deep: #05291f;
+    --gold: #b68b48;
+    --cream: #faf7f0;
+    --ink: #24352b;
+    --muted: #788078;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--ink);
+    background:
+        linear-gradient(
+            120deg,
+            rgba(2,30,20,.84),
+            rgba(7,60,39,.68)
+        ),
+        url('images/farm-bg.jpg') center/cover fixed;
+    display: grid;
+    place-items: center;
+    padding: 30px 16px;
+}
+
+.shell {
+    width: min(1020px, 100%);
+}
+
+.topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #f5f6ec;
+    margin-bottom: 18px;
+    gap: 12px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.brand-mark {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    background: #f7f5e9;
+    border-radius: 12px;
+    color: var(--green);
+    font-size: 22px;
+}
+
+.topline small {
+    color: #d3dfd4;
+    letter-spacing: 2px;
+    font-size: 10px;
+}
+
+.heading {
+    text-align: center;
+    color: #fff;
+    margin: 18px 0 28px;
+}
+
+.heading small {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #c9d6cc;
+}
+
+.heading h1 {
+    margin: 8px 0 0;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -1.7px;
+}
+
+.heading em {
+    font-style: normal;
+    color: #e0ad5d;
+}
+
+.auth-card {
+    height: 560px;
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+    border-radius: 20px;
+    box-shadow: 0 28px 75px #001b1370;
+    isolation: isolate;
+}
+
+.form-pane {
+    position: absolute;
+    inset: 0 50% 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 38px 55px 38px 45px;
+    transition:
+        transform .8s cubic-bezier(.75,0,.18,1),
+        opacity .35s;
+}
+
+.form-pane.login {
+    z-index: 2;
+}
+
+.form-pane.register {
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(100%);
+    inset: 0 0 0 50%;
+    padding: 20px 48px 20px 56px;
+}
+
+.auth-card.register-mode .form-pane.login {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-100%);
+}
+
+.auth-card.register-mode .form-pane.register {
+    z-index: 3;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+}
+
+.form-inner {
+    width: 100%;
+    max-width: 360px;
+}
+
+.form-inner h2 {
+    font-size: 26px;
+    margin: 0 0 7px;
+    letter-spacing: -.7px;
+}
+
+.accent {
+    width: 42px;
+    height: 3px;
+    background: var(--gold);
+    border-radius: 4px;
+    margin: 0 0 20px;
+}
+
+.subtext {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 18px;
+}
+
+.field {
+    margin-bottom: 16px;
+}
+
+.field label {
+    display: block;
+    color: #8c795d;
+    font-size: 11px;
+    margin-bottom: 6px;
+    font-weight: 650;
+}
+
+.field input {
+    width: 100%;
+    height: 38px;
+    border: 0;
+    border-bottom: 1px solid #c8c6ba;
+    background: transparent;
+    color: var(--ink);
+    outline: 0;
+    font-size: 14px;
+    border-radius: 0;
+    padding: 5px 30px 5px 0;
+    transition: border-color .2s;
+}
+
+.field input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 2px 0 -1px var(--gold);
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.toggle-pass {
+    position: absolute;
+    right: 0;
+    top: 3px;
+    background: transparent;
+    border: 0;
+    color: #69766d;
+    cursor: pointer;
+    padding: 6px;
+    font-size: 12px;
+}
+
+.options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 0 19px;
+    font-size: 11px;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #747b73;
+}
+
+.options input {
+    accent-color: var(--green);
+}
+
+a,
+.text-button {
+    color: #876532;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.submit {
+    width: 100%;
+    height: 43px;
+    border: 0;
+    border-radius: 26px;
+    color: white;
+    background: linear-gradient(135deg,#0d654b,#073d2d);
+    box-shadow: 0 7px 15px #0c50362b;
+    cursor: pointer;
+    font-weight: 750;
+    transition: transform .2s, filter .2s;
+}
+
+.submit:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.switch-copy {
+    text-align: center;
+    font-size: 11px;
+    color: #798078;
+    margin: 15px 0 0;
+}
+
+.switch-copy button {
+    color: var(--ink);
+}
+
+.message {
+    display: none;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.message.error {
+    display: block;
+    background: #fff0ec;
+    color: #a32923;
+}
+
+.message.success {
+    display: block;
+    background: #e9f6ed;
+    color: #12633d;
+}
+
+.welcome-panel {
+    position: absolute;
+    inset: 0 0 0 46%;
+    z-index: 4;
+    background: linear-gradient(145deg,#07513c,#05271e 78%);
+    color: #fff;
+    clip-path: polygon(8% 0,100% 0,100% 100%,23% 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 38px 70px 115px;
+    transition:
+        transform .8s cubic-bezier(.75,0,.18,1),
+        clip-path .8s;
+}
+
+.auth-card.register-mode .welcome-panel {
+    transform: translateX(-86%);
+    clip-path: polygon(0 0,94% 0,100% 100%,0 100%);
+}
+
+.welcome-inner {
+    max-width: 300px;
+}
+
+.welcome-inner small {
+    font-size: 10px;
+    color: #d5b17a;
+    letter-spacing: 3px;
+    font-weight: 800;
+}
+
+.welcome-inner h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(34px,4vw,52px);
+    font-weight: 400;
+    line-height: .95;
+    margin: 20px 0;
+}
+
+.welcome-inner h2 em {
+    display: block;
+    color: #d3a761;
+    font-style: italic;
+}
+
+.welcome-inner p {
+    font-size: 13px;
+    color: #b8cec4;
+    line-height: 1.8;
+}
+
+.welcome-decoration {
+    height: 2px;
+    width: 44px;
+    background: #cfa46c;
+    margin-top: 24px;
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+}
+
+.register-grid .field {
+    margin-bottom: 9px;
+}
+
+.register-grid .field input {
+    height: 33px;
+    font-size: 12px;
+}
+
+.register-grid .field label {
+    font-size: 10px;
+}
+
+.register-grid .full {
+    grid-column: 1 / -1;
+}
+
+.register .form-inner h2 {
+    font-size: 23px;
+}
+
+.register .accent {
+    margin-bottom: 12px;
+}
+
+.register .subtext {
+    margin-bottom: 10px;
+}
+
+.register .submit {
+    height: 39px;
+}
+
+.register .switch-copy {
+    margin-top: 9px;
+}
+
+.location-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.location-button {
+    border: 1px solid #0d654b;
+    border-radius: 18px;
+    background: #fff;
+    color: #073d2d;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 11px;
+}
+
+.location-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.location-status {
+    display: block;
+    margin-top: 6px;
+    color: #788078;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.footnote {
+    text-align: center;
+    color: #d1ded5;
+    font-size: 11px;
+    margin: 17px 0 0;
+    letter-spacing: .2px;
+}
+
+/* =====================================================
+   MODALS
+===================================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(1, 20, 13, .76);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.recovery-modal {
+    position: relative;
+    width: min(440px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 34px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 20px;
+    background: var(--cream);
+    box-shadow: 0 25px 80px rgba(0,0,0,.35);
+    animation: modalAppear .2s ease-out;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-close {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #eeeae0;
+    color: var(--ink);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.modal-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 19px;
+    border-radius: 17px;
+    background: #e7efe6;
+    font-size: 26px;
+}
+
+.recovery-modal h2 {
+    margin: 0 0 9px;
+    color: var(--green);
+    font-size: 25px;
+    letter-spacing: -.7px;
+}
+
+.modal-description {
+    margin: 0 0 23px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.modal-field {
+    margin-bottom: 18px;
+}
+
+.modal-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #8c795d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.modal-field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 13px;
+    border: 1px solid #d8d8cc;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.modal-field input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(182,139,72,.13);
+}
+
+.modal-field input:disabled {
+    background: #f0eee6;
+    color: #69766d;
+}
+
+.modal-submit {
+    width: 100%;
+    min-height: 45px;
+    border: 0;
+    border-radius: 25px;
+    background: linear-gradient(135deg,#0d654b,#073d2d);
+    color: white;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 7px 15px #0c50362b;
+}
+
+.modal-submit:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.modal-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.modal-back {
+    display: block;
+    width: 100%;
+    margin-top: 19px;
+    text-align: center;
+    color: #876532;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+}
+
+.modal-back:hover {
+    text-decoration: underline;
+}
+
+.modal-security {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #f0eee6;
+    color: #73796f;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.modal-security strong {
+    color: var(--green);
+}
+
+/* =====================================================
+   EMAIL VERIFICATION
+===================================================== */
+
+.verification-icon {
+    background: #e7efe6;
+}
+
+.verification-code {
+    text-align: center;
+    font-size: 27px !important;
+    font-weight: 800;
+    letter-spacing: 9px;
+    color: var(--green) !important;
+}
+
+.verification-actions {
+    margin-top: 17px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.verification-actions button {
+    display: inline-block;
+    margin-top: 5px;
+    border: 0;
+    background: transparent;
+    color: #876532;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.verification-actions button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.verification-note {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #f0eee6;
+    color: #73796f;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.farmer-id-box {
+    margin: 16px 0;
+    padding: 17px;
+    border: 1px solid #d9e5d6;
+    border-radius: 12px;
+    background: #edf5eb;
+    text-align: center;
+}
+
+.farmer-id-box small {
+    display: block;
+    color: #667168;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+}
+
+.farmer-id-box strong {
+    display: block;
+    margin-top: 8px;
+    color: var(--green);
+    font-size: 21px;
+    overflow-wrap: anywhere;
+    letter-spacing: 1px;
+}
+
+@media(max-width:760px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .heading {
+        margin: 10px 0 18px;
+    }
+
+    .auth-card {
+        height: auto;
+        min-height: 650px;
+    }
+
+    .welcome-panel {
+        position: relative;
+        inset: auto;
+        transform: none !important;
+        clip-path: none !important;
+        height: 190px;
+        padding: 25px 30px;
+        justify-content: flex-start;
+    }
+
+    .welcome-inner h2 {
+        font-size: 32px;
+        margin: 8px 0;
+    }
+
+    .welcome-inner h2 em {
+        display: inline;
+    }
+
+    .welcome-inner p {
+        font-size: 11px;
+        margin: 4px 0;
+    }
+
+    .welcome-decoration {
+        display: none;
+    }
+
+    .form-pane,
+    .form-pane.register {
+        position: relative;
+        inset: auto;
+        transform: none !important;
+        opacity: 1;
+        display: none;
+        pointer-events: auto;
+        padding: 30px 25px;
+    }
+
+    .form-pane.login {
+        display: flex;
+    }
+
+    .auth-card.register-mode .form-pane.login {
+        display: none;
+    }
+
+    .auth-card.register-mode .form-pane.register {
+        display: flex;
+    }
+
+    .form-inner {
+        max-width: 450px;
+    }
+
+    .auth-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .welcome-panel {
+        order: 0;
+    }
+
+    .form-pane {
+        order: 1;
+    }
+
+    .register-grid {
+        gap: 0 10px;
+    }
+
+    .topline small {
+        display: none;
+    }
+
+    .recovery-modal {
+        padding: 28px 22px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *:before,
+    *:after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+<main class="shell">
+
+    <div class="topline">
+        <div class="brand">
+            <span class="brand-mark">🌱</span>
+            <span>SMART AGRICULTURE</span>
+        </div>
+        <small>FARMER INTELLIGENCE PORTAL</small>
+    </div>
+
+    <div class="heading">
+        <small>WELCOME TO SMARTAGRI</small>
+        <h1>Login &amp; Signup <em>Experience</em></h1>
+    </div>
+
+    <div class="auth-card" id="authCard">
+
+        <!-- LOGIN -->
+        <section class="form-pane login" aria-label="Sign in">
+            <div class="form-inner">
+                <h2>Sign in</h2>
+                <div class="accent"></div>
+                <p class="subtext">Access your farms, crops and insights.</p>
+
+                <div class="message" id="loginMessage" role="alert"></div>
+
+                <form id="loginForm">
+                    <div class="field">
+                        <label for="farmerId">Farmer ID</label>
+                        <input
+                            id="farmerId"
+                            name="farmerId"
+                            placeholder="FARM-84729163"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="toggle-pass"
+                                data-target="password"
+                            >Show</button>
+                        </div>
+                    </div>
+
+                    <div class="options">
+                        <label>
+                            <input type="checkbox" id="rememberMe" checked>
+                            Keep me signed in
+                        </label>
+                        <a href="#" id="forgotPassword">Forgot password?</a>
+                    </div>
+
+                    <button class="submit" id="loginButton" type="submit">
+                        Sign in
+                    </button>
+                </form>
+
+                <p class="switch-copy">
+                    New to SmartAgri?
+                    <button type="button" class="text-button" id="showRegister">
+                        Create an account
+                    </button>
+                </p>
+            </div>
+        </section>
+
+        <!-- REGISTRATION -->
+        <section class="form-pane register" aria-label="Create farmer account">
+            <div class="form-inner">
+                <h2>Create account</h2>
+                <div class="accent"></div>
+                <p class="subtext">Join SmartAgri and manage your farm with confidence.</p>
+
+                <div class="message" id="registerMessage" role="alert"></div>
+
+                <form id="registerForm">
+                    <div class="register-grid">
+
+                        <div class="field full">
+                            <label for="fullName">Full name</label>
+                            <input
+                                id="fullName"
+                                name="fullName"
+                                autocomplete="name"
+                                required
+                                placeholder="Your full name"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">Phone number</label>
+                            <input
+                                id="phone"
+                                name="phone"
+                                type="tel"
+                                autocomplete="tel"
+                                placeholder="07XXXXXXXX"
+                                required
+                            >
+                        </div>
+
+                        <div class="field full">
+                            <label for="email">Email address</label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                required
+                                placeholder="you@example.com"
+                            >
+                        </div>
+
+                        <div class="field full">
+                            <label for="location">Farm / Residential Location</label>
+
+                            <input
+                                id="location"
+                                name="location"
+                                type="text"
+                                placeholder="Enter location or detect using GPS"
+                                autocomplete="address-level2"
+                                required
+                            >
+
+                            <div class="location-actions">
+                                <button
+                                    type="button"
+                                    class="location-button"
+                                    id="detectLocation"
+                                >📍 Detect My Location</button>
+                            </div>
+
+                            <small id="locationStatus" class="location-status">
+                                You can enter your location manually or use GPS.
+                            </small>
+                        </div>
+
+                        <div class="field">
+                            <label for="registerPassword">Password</label>
+                            <div class="input-wrap">
+                                <input
+                                    id="registerPassword"
+                                    name="password"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                    minlength="6"
+                                    maxlength="72"
+                                    placeholder="Password"
+                                >
+                                <button
+                                    type="button"
+                                    class="toggle-pass"
+                                    data-target="registerPassword"
+                                >Show</button>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="confirmPassword">Confirm password</label>
+                            <input
+                                id="confirmPassword"
+                                type="password"
+                                autocomplete="new-password"
+                                required
+                                minlength="6"
+                                maxlength="72"
+                                placeholder="Repeat password"
+                            >
+                        </div>
+
+                    </div>
+
+                    <button class="submit" id="registerButton" type="submit">
+                        Create account
+                    </button>
+                </form>
+
+                <p class="switch-copy">
+                    Already have an account?
+                    <button type="button" class="text-button" id="showLogin">
+                        Sign in
+                    </button>
+                </p>
+            </div>
+        </section>
+
+        <aside class="welcome-panel">
+            <div class="welcome-inner">
+                <small>SMARTAGRI</small>
+                <h2>Welcome <em>back.</em></h2>
+                <p>Your fields, your crops and your farm intelligence — all in one place.</p>
+                <div class="welcome-decoration"></div>
+            </div>
+        </aside>
+
+    </div>
+
+    <p class="footnote">
+        Smarter farming starts here · Smart Agriculture Farmer Portal
+    </p>
+</main>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgotModal" aria-hidden="true">
+    <section
+        class="recovery-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="recoveryTitle"
+        aria-describedby="recoveryDescription"
+    >
+        <button
+            type="button"
+            class="modal-close"
+            id="closeForgotModal"
+            aria-label="Close password recovery"
+        >&times;</button>
+
+        <div class="modal-icon" aria-hidden="true">🔐</div>
+
+        <h2 id="recoveryTitle">Forgot your password?</h2>
+
+        <p class="modal-description" id="recoveryDescription">
+            Enter the email address associated with your SmartAgri account.
+            If an account exists, we will send you a secure password reset link.
+        </p>
+
+        <div class="message" id="forgotMessage" role="status" aria-live="polite"></div>
+
+        <form id="forgotForm">
+            <div class="modal-field">
+                <label for="recoveryEmail">Registered email address</label>
+                <input
+                    type="email"
+                    id="recoveryEmail"
+                    name="recoveryEmail"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    maxlength="254"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="modal-submit" id="forgotSubmit">
+                Send Reset Link
+            </button>
+        </form>
+
+        <button type="button" class="modal-back" id="backToLogin">
+            ← Back to sign in
+        </button>
+
+        <div class="modal-security">
+            <strong>🔒 Secure account recovery</strong><br>
+            Your reset link expires after a limited time. Never share it with anyone.
+        </div>
+    </section>
+</div>
+
+<!-- EMAIL VERIFICATION MODAL -->
+<div
+    class="modal-overlay"
+    id="verificationModal"
+    aria-hidden="true"
+>
+    <section
+        class="recovery-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="verificationTitle"
+        aria-describedby="verificationDescription"
+    >
+        <button
+            type="button"
+            class="modal-close"
+            id="closeVerificationModal"
+            aria-label="Close email verification"
+        >&times;</button>
+
+        <div class="modal-icon verification-icon" aria-hidden="true">✉️</div>
+
+        <h2 id="verificationTitle">Verify your email</h2>
+
+        <p class="modal-description" id="verificationDescription">
+            We've sent a six-digit verification code to your email address.
+            Enter the code below to activate your SmartAgri account.
+        </p>
+
+        <div
+            class="message"
+            id="verificationMessage"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+        <form id="verificationForm">
+            <div class="modal-field">
+                <label for="verificationEmail">Registered email address</label>
+                <input
+                    type="email"
+                    id="verificationEmail"
+                    autocomplete="email"
+                    maxlength="254"
+                    required
+                >
+            </div>
+
+            <div class="modal-field">
+                <label for="verificationCode">Six-digit verification code</label>
+                <input
+                    type="text"
+                    id="verificationCode"
+                    class="verification-code"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    minlength="6"
+                    maxlength="6"
+                    placeholder="000000"
+                    aria-describedby="verificationCodeHelp"
+                    required
+                >
+                <small id="verificationCodeHelp" class="location-status">
+                    The code expires 10 minutes after it is issued.
+                </small>
+            </div>
+
+            <button
+                type="submit"
+                class="modal-submit"
+                id="verifyEmailButton"
+            >Verify Email</button>
+        </form>
+
+        <div class="verification-actions">
+            Didn't receive the code?<br>
+            <button type="button" id="resendVerificationButton">
+                Resend verification code
+            </button>
+        </div>
+
+        <button type="button" class="modal-back" id="verificationBack">
+            ← Back to sign in
+        </button>
+
+        <div class="verification-note">
+            <strong>Keep your account secure.</strong><br>
+            Never share your verification code with anyone. If the email is not in your inbox, check your spam or junk folder.
+        </div>
+    </section>
+</div>
+
+<!-- REGISTRATION SUCCESS MODAL -->
+<div
+    class="modal-overlay"
+    id="successModal"
+    aria-hidden="true"
+>
+    <section
+        class="recovery-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="successTitle"
+    >
+        <div class="modal-icon" aria-hidden="true">🌱</div>
+
+        <h2 id="successTitle">Email verified!</h2>
+
+        <p class="modal-description">
+            Your SmartAgri account has been activated successfully.
+            Keep your Farmer ID safe; you will need it to sign in.
+        </p>
+
+        <div class="farmer-id-box">
+            <small>YOUR FARMER ID</small>
+            <strong id="successFarmerId">FARM-00000000</strong>
+        </div>
+
+        <div class="message success" id="successMessage" role="status">
+            Your account is ready. You can now sign in.
+        </div>
+
+        <button
+            type="button"
+            class="modal-submit"
+            id="continueToLogin"
+        >Continue to Sign In</button>
+    </section>
+</div>
+
+<script>
+(() => { 
+    "use strict";
+
+    const API_URL = "https://338rb1cq-5000.uks1.devtunnels.ms/api";
+
+    const card = document.getElementById("authCard");
+    const el = id => document.getElementById(id);
+
+    let pendingFarmerId = "";
+    let pendingVerificationEmail = "";
+    let resendCooldownTimer = null;
+    let resendCooldownUntil = 0;
+
+    /* =====================================================
+       MESSAGES
+    ===================================================== */
+
+    function message(id, text, type = "error") {
+        const box = el(id);
+        box.textContent = text;
+        box.className = "message " + type;
+    }
+
+    function clear(id) {
+        const box = el(id);
+        box.textContent = "";
+        box.className = "message";
+    }
+
+    /* =====================================================
+       SWITCH LOGIN / REGISTRATION
+    ===================================================== */
+
+    function setMode(register) {
+        card.classList.toggle("register-mode", register);
+
+        clear("loginMessage");
+        clear("registerMessage");
+
+        setTimeout(() => {
+            el(register ? "fullName" : "farmerId").focus();
+        }, register ? 400 : 100);
+    }
+
+    el("showRegister").addEventListener("click", () => setMode(true));
+    el("showLogin").addEventListener("click", () => setMode(false));
+
+    /* =====================================================
+       SHOW / HIDE PASSWORD
+    ===================================================== */
+
+    document.querySelectorAll(".toggle-pass").forEach(button => {
+        button.addEventListener("click", () => {
+            const input = el(button.dataset.target);
+            const visible = input.type === "text";
+
+            input.type = visible ? "password" : "text";
+            button.textContent = visible ? "Show" : "Hide";
+        });
+    });
+
+    /* =====================================================
+       MODAL HELPERS
+    ===================================================== */
+
+    function openModal(id) {
+        const modal = el(id);
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeModal(id) {
+        const modal = el(id);
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+
+        const anotherModalOpen = document.querySelector(
+            ".modal-overlay.open"
+        );
+
+        if (!anotherModalOpen) {
+            document.body.style.overflow = "";
+        }
+    }
+
+    /* =====================================================
+       FORGOT PASSWORD MODAL
+    ===================================================== */
+
+    const forgotModal = el("forgotModal");
+    const forgotSubmit = el("forgotSubmit");
+    const recoveryEmail = el("recoveryEmail");
+
+    function openForgotModal() {
+        clear("forgotMessage");
+        openModal("forgotModal");
+        setTimeout(() => recoveryEmail.focus(), 50);
+    }
+
+    function closeForgotModal() {
+        closeModal("forgotModal");
+        clear("forgotMessage");
+        el("forgotPassword").focus();
+    }
+
+    el("forgotPassword").addEventListener("click", event => {
+        event.preventDefault();
+        openForgotModal();
+    });
+
+    el("closeForgotModal").addEventListener("click", closeForgotModal);
+    el("backToLogin").addEventListener("click", closeForgotModal);
+
+    forgotModal.addEventListener("click", event => {
+        if (event.target === forgotModal && !forgotSubmit.disabled) {
+            closeForgotModal();
+        }
+    });
+
+    /* =====================================================
+       EMAIL VERIFICATION MODAL
+    ===================================================== */
+
+    const verificationModal = el("verificationModal");
+    const verificationEmail = el("verificationEmail");
+    const verificationCode = el("verificationCode");
+    const verifyEmailButton = el("verifyEmailButton");
+    const resendVerificationButton = el("resendVerificationButton");
+
+    function openVerification(email, options = {}) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+
+        if (cleanEmail) {
+            pendingVerificationEmail = cleanEmail;
+        }
+
+        verificationEmail.value = pendingVerificationEmail;
+        verificationEmail.disabled = Boolean(options.lockEmail);
+
+        verificationCode.value = "";
+        clear("verificationMessage");
+
+        if (options.message) {
+            message(
+                "verificationMessage",
+                options.message,
+                options.type || "success"
+            );
+        }
+
+        openModal("verificationModal");
+
+        setTimeout(() => {
+            verificationEmail.disabled
+                ? verificationCode.focus()
+                : verificationEmail.focus();
+        }, 50);
+    }
+
+    function closeVerification() {
+        closeModal("verificationModal");
+        verificationCode.value = "";
+        verificationEmail.disabled = false;
+        clear("verificationMessage");
+    }
+
+    el("closeVerificationModal").addEventListener(
+        "click",
+        closeVerification
+    );
+
+    el("verificationBack").addEventListener("click", () => {
+        closeVerification();
+        setMode(false);
+    });
+
+    verificationModal.addEventListener("click", event => {
+        if (
+            event.target === verificationModal &&
+            !verifyEmailButton.disabled &&
+            !resendVerificationButton.disabled
+        ) {
+            closeVerification();
+        }
+    });
+
+    verificationEmail.addEventListener("input", () => {
+        pendingVerificationEmail = verificationEmail.value
+            .trim()
+            .toLowerCase();
+    });
+
+    verificationCode.addEventListener("input", () => {
+        verificationCode.value = verificationCode.value
+            .replace(/\D/g, "")
+            .slice(0, 6);
+    });
+
+    function showRegistrationSuccess() {
+        closeVerification();
+
+        el("successFarmerId").textContent =
+            pendingFarmerId || "Not available";
+
+        openModal("successModal");
+    }
+
+    el("continueToLogin").addEventListener("click", () => {
+        closeModal("successModal");
+
+        if (pendingFarmerId) {
+            el("farmerId").value = pendingFarmerId;
+        }
+
+        el("password").value = "";
+
+        setMode(false);
+
+        message(
+            "loginMessage",
+            "Your email is verified. Enter your password to sign in.",
+            "success"
+        );
+
+        el("password").focus();
+    });
+
+    el("successModal").addEventListener("click", event => {
+        if (event.target === el("successModal")) {
+            closeModal("successModal");
+            setMode(false);
+        }
+    });
+
+    /* =====================================================
+       KEYBOARD ACCESSIBILITY
+    ===================================================== */
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") {
+            return;
+        }
+
+        if (forgotModal.classList.contains("open") && !forgotSubmit.disabled) {
+            closeForgotModal();
+            return;
+        }
+
+        if (
+            verificationModal.classList.contains("open") &&
+            !verifyEmailButton.disabled &&
+            !resendVerificationButton.disabled
+        ) {
+            closeVerification();
+        }
+    });
+
+    /* =====================================================
+       GPS LOCATION DETECTION
+    ===================================================== */
+
+    el("detectLocation").addEventListener("click", () => {
+        const button = el("detectLocation");
+        const status = el("locationStatus");
+        const locationInput = el("location");
+
+        if (!navigator.geolocation) {
+            status.textContent =
+                "GPS detection is not supported by this browser.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Detecting location...";
+        status.textContent =
+            "Allow location access when your browser asks.";
+
+        navigator.geolocation.getCurrentPosition(
+            async position => {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                try {
+                    const url =
+                        "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+                        "?latitude=" + encodeURIComponent(latitude) +
+                        "&longitude=" + encodeURIComponent(longitude) +
+                        "&localityLanguage=en";
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Address lookup failed.");
+                    }
+
+                    const data = await response.json();
+
+                    const parts = [
+                        data.locality,
+                        data.city,
+                        data.principalSubdivision,
+                        data.countryName
+                    ]
+                    .filter(Boolean)
+                    .filter((value, index, array) =>
+                        array.indexOf(value) === index
+                    );
+
+                    locationInput.value = parts.length
+                        ? parts.join(", ")
+                        : `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)}`;
+
+                    status.textContent =
+                        "Location detected. You can edit the result if needed.";
+
+                } catch (error) {
+                    locationInput.value =
+                        `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)}`;
+
+                    status.textContent =
+                        "GPS coordinates detected, but the address lookup failed. You can edit the location manually.";
+                }
+
+                button.disabled = false;
+                button.textContent = "📍 Detect My Location";
+            },
+
+            error => {
+                const errors = {
+                    1: "Location permission was denied. Allow location access in your browser settings.",
+                    2: "Your location is unavailable. Try again or enter it manually.",
+                    3: "GPS detection timed out. Please try again."
+                };
+
+                status.textContent =
+                    errors[error.code] ||
+                    "Unable to detect your location.";
+
+                button.disabled = false;
+                button.textContent = "📍 Detect My Location";
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 20000,
+                maximumAge: 60000
+            }
+        );
+    });
+
+    /* =====================================================
+       API REQUEST HELPER
+    ===================================================== */
+
+    async function postJSON(endpoint, body) {
+        let response;
+
+        try {
+            response = await fetch(API_URL + endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+        } catch (error) {
+            throw new Error(
+                "Cannot connect to SmartAgri. Make sure the backend is running on port 5000."
+            );
+        }
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (!response.ok || data.success === false) {
+            const requestError = new Error(
+                data.message || "The request failed."
+            );
+
+            requestError.code = data.code;
+            requestError.email = data.email;
+            requestError.status = response.status;
+
+            throw requestError;
+        }
+
+        return data;
+    }
+
+    /* =====================================================
+       VERIFY EMAIL REQUEST
+    ===================================================== */
+
+    el("verificationForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clear("verificationMessage");
+
+        const email = verificationEmail.value.trim().toLowerCase();
+        const code = verificationCode.value.trim();
+
+        if (!email) {
+            message(
+                "verificationMessage",
+                "Enter the email address you used to register."
+            );
+            verificationEmail.focus();
+            return;
+        }
+
+        if (!/^\d{6}$/.test(code)) {
+            message(
+                "verificationMessage",
+                "Enter the complete six-digit code from your email."
+            );
+            verificationCode.focus();
+            return;
+        }
+
+        verifyEmailButton.disabled = true;
+        verifyEmailButton.textContent = "Verifying Email...";
+
+        try {
+            const data = await postJSON("/auth/verify-email", {
+                email,
+                code
+            });
+
+            pendingVerificationEmail = email;
+
+            message(
+                "verificationMessage",
+                data.message || "Your email has been verified.",
+                "success"
+            );
+
+            showRegistrationSuccess();
+
+        } catch (error) {
+            message(
+                "verificationMessage",
+                error.message ||
+                "Unable to verify your email. Please try again."
+            );
+
+        } finally {
+            verifyEmailButton.disabled = false;
+            verifyEmailButton.textContent = "Verify Email";
+        }
+    });
+
+    /* =====================================================
+       RESEND VERIFICATION CODE
+    ===================================================== */
+
+    function startResendCooldown(seconds) {
+        resendCooldownUntil = Date.now() + seconds * 1000;
+
+        if (resendCooldownTimer) {
+            clearInterval(resendCooldownTimer);
+        }
+
+        resendVerificationButton.disabled = true;
+
+        const updateCountdown = () => {
+            const remaining = Math.ceil(
+                (resendCooldownUntil - Date.now()) / 1000
+            );
+
+            if (remaining <= 0) {
+                clearInterval(resendCooldownTimer);
+                resendCooldownTimer = null;
+
+                resendVerificationButton.disabled = false;
+                resendVerificationButton.textContent =
+                    "Resend verification code";
+
+                return;
+            }
+
+            resendVerificationButton.textContent =
+                `Resend code in ${remaining}s`;
+        };
+
+        updateCountdown();
+
+        resendCooldownTimer = setInterval(updateCountdown, 1000);
+    }
+
+    resendVerificationButton.addEventListener("click", async () => {
+        clear("verificationMessage");
+
+        const email = verificationEmail.value.trim().toLowerCase();
+
+        if (!email) {
+            message(
+                "verificationMessage",
+                "Enter the email address you used to register."
+            );
+            verificationEmail.focus();
+            return;
+        }
+
+        if (Date.now() < resendCooldownUntil) {
+            return;
+        }
+
+        resendVerificationButton.disabled = true;
+        resendVerificationButton.textContent = "Requesting Code...";
+
+        try {
+            const data = await postJSON(
+                "/auth/resend-verification",
+                { email }
+            );
+
+            pendingVerificationEmail = email;
+
+            message(
+                "verificationMessage",
+                data.message ||
+                "If your account needs verification, a new code will be sent.",
+                "success"
+            );
+
+            startResendCooldown(60);
+
+        } catch (error) {
+            message(
+                "verificationMessage",
+                error.message ||
+                "Unable to resend your verification code."
+            );
+
+            if (error.status === 429) {
+                startResendCooldown(60);
+            } else {
+                resendVerificationButton.disabled = false;
+                resendVerificationButton.textContent =
+                    "Resend verification code";
+            }
+
+        }
+    });
+
+    /* =====================================================
+       FORGOT PASSWORD REQUEST
+    ===================================================== */
+
+    el("forgotForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clear("forgotMessage");
+
+        const email = recoveryEmail.value.trim();
+
+        if (!email) {
+            message(
+                "forgotMessage",
+                "Enter the email address associated with your account."
+            );
+            recoveryEmail.focus();
+            return;
+        }
+
+        if (email.length > 254) {
+            message(
+                "forgotMessage",
+                "Please enter a valid email address."
+            );
+            return;
+        }
+
+        forgotSubmit.disabled = true;
+        forgotSubmit.textContent = "Sending Reset Link...";
+
+        try {
+            const data = await postJSON("/auth/forgot-password", {
+                email
+            });
+
+            message(
+                "forgotMessage",
+                data.message ||
+                "If an account exists for that email address, password recovery instructions will be sent shortly. Check your inbox and spam folder.",
+                "success"
+            );
+
+            forgotSubmit.textContent = "Request Submitted";
+
+        } catch (error) {
+            message(
+                "forgotMessage",
+                error.message ||
+                "We could not process your request. Please try again."
+            );
+
+            forgotSubmit.disabled = false;
+            forgotSubmit.textContent = "Send Reset Link";
+            return;
+        }
+
+        setTimeout(() => {
+            forgotSubmit.disabled = false;
+            forgotSubmit.textContent = "Send Reset Link";
+        }, 3000);
+    });
+
+    /* =====================================================
+       BUTTON STATE
+    ===================================================== */
+
+    ["loginButton", "registerButton"].forEach(id => {
+        el(id).dataset.default = el(id).textContent;
+    });
+
+    function setBusy(button, busy, label) {
+        button.disabled = busy;
+        button.textContent = busy ? label : button.dataset.default;
+    }
+
+    /* =====================================================
+       LOGIN
+    ===================================================== */
+
+    el("loginForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clear("loginMessage");
+
+        const button = el("loginButton");
+        const farmerId = el("farmerId").value.trim().toUpperCase();
+        const password = el("password").value;
+
+        if (!farmerId || !password) {
+            message("loginMessage", "Enter your Farmer ID and password.");
+            return;
+        }
+
+        setBusy(button, true, "Signing in...");
+
+        try {
+            const data = await postJSON("/auth/login", {
+                farmerId,
+                password
+            });
+
+            if (!data.token) {
+                throw new Error(
+                    "The server did not return an authentication token."
+                );
+            }
+
+            let user = data.user;
+
+            const response = await fetch(API_URL + "/auth/me", {
+                headers: {
+                    Authorization: "Bearer " + data.token
+                }
+            });
+
+            let verification;
+
+            try {
+                verification = await response.json();
+            } catch (error) {
+                throw new Error(
+                    "Unable to verify your login session."
+                );
+            }
+
+            if (
+                !response.ok ||
+                !verification.success ||
+                !verification.user
+            ) {
+                throw new Error(
+                    verification.message ||
+                    "Unable to verify login session."
+                );
+            }
+
+            user = verification.user;
+
+            const storage = el("rememberMe").checked
+                ? localStorage
+                : sessionStorage;
+
+            localStorage.removeItem("smartAgriToken");
+            localStorage.removeItem("smartAgriUser");
+            sessionStorage.removeItem("smartAgriToken");
+            sessionStorage.removeItem("smartAgriUser");
+
+            storage.setItem("smartAgriToken", data.token);
+            storage.setItem("smartAgriUser", JSON.stringify(user));
+
+            message(
+                "loginMessage",
+                "Login successful. Opening dashboard...",
+                "success"
+            );
+
+            window.location.href = "/dashboard";
+
+        } catch (error) {
+            if (error.code === "EMAIL_NOT_VERIFIED") {
+                pendingFarmerId = farmerId;
+
+                openVerification(
+                    error.email || pendingVerificationEmail,
+                    {
+                        message:
+                            "Your email has not been verified. Enter the code sent to your registered email or request another one.",
+                        type: "error"
+                    }
+                );
+
+            } else {
+                message(
+                    "loginMessage",
+                    error.message || "Unable to log in."
+                );
+            }
+
+        } finally {
+            setBusy(button, false);
+        }
+    });
+
+    /* =====================================================
+       REGISTRATION
+    ===================================================== */
+
+    el("registerForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        clear("registerMessage");
+
+        const button = el("registerButton");
+
+        const fullName = el("fullName").value.trim();
+        const email = el("email").value.trim().toLowerCase();
+        const phone = el("phone").value.trim();
+        const location = el("location").value.trim();
+        const password = el("registerPassword").value;
+        const confirmPassword = el("confirmPassword").value;
+
+        if (
+            !fullName ||
+            !email ||
+            !phone ||
+            !location ||
+            !password ||
+            !confirmPassword
+        ) {
+            message(
+                "registerMessage",
+                "Please complete all registration fields."
+            );
+            return;
+        }
+
+        if (password.length < 6 || password.length > 72) {
+            message(
+                "registerMessage",
+                "Your password must contain between 6 and 72 characters."
+            );
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            message("registerMessage", "Passwords do not match.");
+            return;
+        }
+
+        setBusy(button, true, "Creating account...");
+
+        try {
+            const data = await postJSON("/auth/register", {
+                fullName,
+                email,
+                phone,
+                location,
+                password
+            });
+
+            pendingFarmerId =
+                data.farmerId ||
+                data.user?.farmerId ||
+                data.user?.farmer_id ||
+                "";
+
+            pendingVerificationEmail = email;
+
+            if (!pendingFarmerId) {
+                throw new Error(
+                    "The account was created, but the server did not return a Farmer ID. Contact the administrator before trying to register again."
+                );
+            }
+
+            /*
+             * Clear registration passwords from the form.
+             * The Farmer ID is kept for display after verification.
+             */
+
+            el("registerForm").reset();
+
+            el("farmerId").value = pendingFarmerId;
+            el("password").value = "";
+
+            if (data.verificationEmailSent === false) {
+                openVerification(email, {
+                    lockEmail: true,
+                    message:
+                        "Your account was created, but the verification email could not be delivered. Use Resend Code to try again.",
+                    type: "error"
+                });
+            } else {
+                openVerification(email, {
+                    lockEmail: true,
+                    message:
+                        "Account created! A six-digit verification code has been sent to your email.",
+                    type: "success"
+                });
+            }
+
+        } catch (error) {
+            message(
+                "registerMessage",
+                error.message || "Unable to create your account."
+            );
+
+        } finally {
+            setBusy(button, false);
+        }
+    });
+
+})();
+</script>
+</body>
+</html>

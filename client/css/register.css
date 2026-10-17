@@ -1,0 +1,639 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    }
+  
+  :root {
+  --green: #176b3a;
+  --dark-green: #0e4d2b;
+  --light-green: #eaf6ef;
+  --gold: #f2b84b;
+  --text: #1d2939;
+  --muted: #667085;
+  --border: #d0d5dd;
+  --white: #ffffff;
+  --danger: #b42318;
+  }
+  
+  body {
+  font-family:
+  "Segoe UI",
+  Arial,
+  Helvetica,
+  sans-serif;
+  background: #f5f7f9;
+  color: var(--text);
+
+  
+  }
+  
+  .page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  }
+  
+  /* =========================================================
+  HERO
+  ========================================================= */
+  
+  .hero-section {
+  position: relative;
+  overflow: hidden;
+  
+  background:
+      linear-gradient(
+          135deg,
+          rgba(14, 77, 43, 0.96),
+          rgba(23, 107, 58, 0.90)
+      ),
+      url("../images/farm.jpg");
+  
+  background-size: cover;
+  background-position: center;
+  
+  color: white;
+
+  
+  }
+  
+  .hero-overlay {
+  position: absolute;
+  inset: 0;
+
+  background:
+      radial-gradient(
+          circle at 20% 20%,
+          rgba(242, 184, 75, 0.20),
+          transparent 35%
+      );
+
+  
+  }
+  
+  .hero-content {
+  position: relative;
+  z-index: 2;
+  
+
+  padding: 55px;
+  height: 100%;
+  
+  display: flex;
+  flex-direction: column;
+
+  
+  }
+  
+  /* BRAND */
+  
+  .brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  }
+  
+  .brand-icon {
+  width: 48px;
+  height: 48px;
+  
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  border-radius: 12px;
+  
+  background: rgba(255, 255, 255, 0.15);
+  
+  font-size: 25px;
+
+  
+  }
+  
+  .brand h1 {
+  font-size: 22px;
+  font-weight: 700;
+  }
+  
+  .brand p {
+  margin-top: 3px;
+  
+  font-size: 12px;
+  
+  opacity: 0.78;
+  
+  }
+  
+  /* HERO TEXT */
+  
+  .hero-text {
+  margin-top: auto;
+  margin-bottom: 45px;
+  max-width: 560px;
+
+  
+  }
+  
+  .welcome-tag {
+  display: inline-block;
+
+  padding: 7px 13px;
+  
+  border-radius: 30px;
+  
+  background: rgba(242, 184, 75, 0.18);
+  
+  color: #ffd889;
+  
+  font-size: 11px;
+  font-weight: 700;
+  
+  letter-spacing: 1.2px;
+  
+  }
+  
+  .hero-text h2 {
+  margin-top: 18px;
+  
+  font-size: clamp(42px, 4vw, 62px);
+  
+  line-height: 1.05;
+  
+  }
+  
+  .hero-text p {
+  margin-top: 22px;
+
+  max-width: 520px;
+  
+  line-height: 1.7;
+  
+  font-size: 15px;
+  
+  color: rgba(255, 255, 255, 0.82);
+  
+  }
+  
+  /* FEATURES */
+  
+  .features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  }
+  
+  .feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  }
+  
+  .feature > span {
+  width: 40px;
+  height: 40px;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  border-radius: 10px;
+  
+  background: rgba(255, 255, 255, 0.12);
+  
+  }
+  
+  .feature strong {
+  display: block;
+  font-size: 13px;
+  }
+  
+  .feature small {
+  display: block;
+
+  margin-top: 3px;
+  
+  color: rgba(255, 255, 255, 0.68);
+  
+  font-size: 11px;
+  
+  }
+  
+  /* =========================================================
+  FORM
+  ========================================================= */
+  
+  .form-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  padding: 45px 70px;
+  
+  background: #ffffff;
+  
+  overflow-y: auto;
+  
+  }
+  
+  .form-container {
+  width: 100%;
+  max-width: 540px;
+  }
+  
+  .mobile-brand {
+  display: none;
+  }
+  
+  /* HEADER */
+  
+  .form-label {
+  color: var(--green);
+  
+
+  font-size: 11px;
+  font-weight: 800;
+  
+  letter-spacing: 1.5px;
+
+  
+  }
+  
+  .form-header h2 {
+  margin-top: 9px;
+
+  font-size: 31px;
+  
+  color: #101828;
+  
+  }
+  
+  .form-header p {
+  margin-top: 8px;
+  
+  color: var(--muted);
+  
+  font-size: 14px;
+  
+  line-height: 1.6;
+  
+  }
+  
+  /* =========================================================
+  MESSAGES
+  ========================================================= */
+  
+  .message {
+  display: none;
+  
+  margin-top: 22px;
+  
+  padding: 14px;
+  
+  border-radius: 10px;
+  
+  font-size: 13px;
+
+  
+  }
+  
+  .success-message {
+  align-items: flex-start;
+  gap: 12px;
+  
+  background: #ecfdf3;
+  
+  border: 1px solid #abefc6;
+  
+  color: #067647;
+
+  
+  }
+  
+  .success-icon {
+  width: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  border-radius: 50%;
+  
+  background: #12b76a;
+  
+  color: white;
+  
+  font-weight: bold;
+  
+  }
+  
+  .success-message p {
+  margin-top: 4px;
+  }
+  
+  .success-message .important {
+  font-weight: 600;
+  }
+  
+  .error-message {
+  align-items: center;
+  gap: 10px;
+  
+  background: #fef3f2;
+  
+  border: 1px solid #fecdca;
+  
+  color: var(--danger);
+  
+  }
+  
+  /* =========================================================
+  INPUTS
+  ========================================================= */
+  
+  #registerForm {
+  margin-top: 25px;
+  }
+  
+  .input-group {
+  margin-bottom: 17px;
+  }
+  
+  .input-group label {
+  display: block;
+  
+  margin-bottom: 7px;
+  
+  color: #344054;
+  
+  font-size: 13px;
+  font-weight: 600;
+  
+  }
+  
+  .input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  
+  }
+  
+  .input-icon {
+  position: absolute;
+  left: 14px;
+  
+  font-size: 15px;
+  
+  opacity: 0.65;
+  
+  pointer-events: none;
+  
+  }
+  
+  .input-wrapper input {
+  width: 100%;
+
+  height: 48px;
+  
+  padding: 0 45px;
+  
+  border: 1px solid var(--border);
+  
+  border-radius: 8px;
+  
+  outline: none;
+  
+  background: white;
+  
+  color: #101828;
+  
+  font-size: 14px;
+  
+  transition: 0.2s;
+  
+  }
+  
+  .input-wrapper input:focus {
+  border-color: var(--green);
+  
+
+  box-shadow:
+      0 0 0 3px
+      rgba(23, 107, 58, 0.10);
+
+  }
+  
+  .input-wrapper input::placeholder {
+  color: #98a2b3;
+  }
+  
+  .password-toggle {
+  position: absolute;
+  right: 13px;
+  
+  border: none;
+  
+  background: transparent;
+  
+  cursor: pointer;
+  
+  font-size: 15px;
+  
+  opacity: 0.65;
+  
+  }
+  
+  /* TERMS */
+  
+  .terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  
+
+  margin: 20px 0;
+  
+  color: #667085;
+  
+  font-size: 12px;
+  
+  line-height: 1.5;
+  
+  cursor: pointer;
+  
+  }
+  
+  .terms input {
+  margin-top: 2px;
+  
+  accent-color: var(--green);
+
+  
+  }
+  
+  /* BUTTON */
+  
+  .register-button {
+  width: 100%;
+  
+  height: 50px;
+  
+  border: none;
+  
+  border-radius: 8px;
+  
+  background: var(--green);
+  
+  color: white;
+  
+  font-size: 14px;
+  font-weight: 700;
+  
+  cursor: pointer;
+  
+  transition: 0.2s;
+  
+  box-shadow:
+      0 4px 12px
+      rgba(23, 107, 58, 0.18);
+  
+  }
+  
+  .register-button:hover {
+  background: var(--dark-green);
+  
+  transform: translateY(-1px);
+
+  
+  }
+  
+  .register-button:disabled {
+  opacity: 0.7;
+
+  cursor: not-allowed;
+  
+  transform: none;
+  
+  }
+  
+  /* LOADER */
+  
+  .loader {
+  display: none;
+  
+  width: 17px;
+  height: 17px;
+  
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: white;
+  
+  border-radius: 50%;
+  
+  animation: spin 0.7s linear infinite;
+
+  
+  }
+  
+  @keyframes spin {
+  to {
+  transform: rotate(360deg);
+  }
+  }
+  
+  /* LOGIN */
+  
+  .login-link {
+  margin-top: 22px;
+
+
+  text-align: center;
+  
+  color: #667085;
+  
+  font-size: 13px;
+  
+  }
+  
+  .login-link a {
+  color: var(--green);
+  
+  font-weight: 700;
+  
+  text-decoration: none;
+  
+  }
+  
+  .login-link a:hover {
+  text-decoration: underline;
+  }
+  
+  /* FOOTER */
+  
+  .footer {
+  margin-top: 28px;
+
+  text-align: center;
+  
+  color: #98a2b3;
+  
+  font-size: 10px;
+  }
+  
+  /* =========================================================
+  RESPONSIVE
+  ========================================================= */
+  
+  @media (max-width: 900px) {
+
+  .page {
+      grid-template-columns: 1fr;
+  }
+  
+  .hero-section {
+      display: none;
+  }
+  
+  .form-section {
+      min-height: 100vh;
+  
+      padding: 35px 25px;
+  }
+  
+  .mobile-brand {
+      display: flex;
+  
+      align-items: center;
+      justify-content: center;
+  
+      gap: 10px;
+  
+      margin-bottom: 35px;
+  
+      color: var(--green);
+  }
+  
+  .mobile-brand .brand-icon {
+      background: var(--light-green);
+  }
+  
+  .mobile-brand h2 {
+      font-size: 20px;
+  }
+
+  
+  }
+  
+  @media (max-width: 500px) {
+  
+  .form-section {
+      padding: 25px 18px;
+  }
+  
+  .form-header h2 {
+      font-size: 26px;
+  }
+  
+  }  

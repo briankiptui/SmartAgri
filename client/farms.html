@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173b2a">
+    <title>My Farms | SmartAgri</title>
+
+    <link rel="stylesheet" href="css/farms.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="portal">
+
+    <!-- Slim vertical navigation -->
+    <aside class="sidebar" aria-label="Main navigation">
+
+        <a class="brand" href="dashboard.html" title="SmartAgri">
+            <span class="brand-logo" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                    <path d="M24 40V25"/>
+                    <path d="M24 30C11 29 7 19 8 9c11-1 21 5 20 18"/>
+                    <path d="M24 24C24 12 33 6 42 7c1 11-6 19-18 20"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <strong>Smart<span>Agri</span></strong>
+                <small>FARMER PORTAL</small>
+            </span>
+        </a>
+
+        <div class="nav-section-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item" title="Overview" aria-label="Overview">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span class="nav-label">Overview</span>
+            </a>
+
+            <a href="farms.html" class="nav-item active" title="My Farms" aria-label="My Farms" aria-current="page">
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span class="nav-label">My Farms</span>
+            </a>
+
+            <a href="crops.html" class="nav-item" title="My Crops" aria-label="My Crops">
+                <span class="nav-icon" aria-hidden="true">♧</span>
+                <span class="nav-label">My Crops</span>
+            </a>
+
+            <a href="crop-intelligence.html" class="nav-item" title="Crop Intelligence" aria-label="Crop Intelligence">
+                <span class="nav-icon" aria-hidden="true">✳</span>
+                <span class="nav-label">Crop Intelligence</span>
+            </a>
+
+            <a href="dashboard.html#weatherSection" class="nav-item" title="Current Weather" aria-label="Current Weather">
+                <span class="nav-icon" aria-hidden="true">☼</span>
+                <span class="nav-label">Current Weather</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <nav class="sidebar-nav sidebar-bottom">
+            <button type="button" class="nav-item" id="settingsBtn" title="Account details" aria-label="Account details">
+                <span class="nav-icon" aria-hidden="true">⚙</span>
+                <span class="nav-label">Account details</span>
+            </button>
+
+            <button type="button" class="nav-item logout-item" id="logoutBtn" title="Log out" aria-label="Log out">
+                <span class="nav-icon" aria-hidden="true">↗</span>
+                <span class="nav-label">Log out</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">SMARTAGRI <span>•</span> FARMER PORTAL</div>
+    </aside>
+
+
+    <!-- Main workspace -->
+    <main class="main-content">
+
+        <header class="top-header">
+            <div class="top-header-title">
+                <span class="breadcrumb">FARM OPERATIONS <span>/</span> MANAGEMENT</span>
+                <h1>My farms</h1>
+            </div>
+
+            <div class="header-right">
+                <div class="today-chip">
+                    <span aria-hidden="true">▦</span>
+                    <span id="currentDate">Loading date...</span>
+                </div>
+
+                <button type="button" class="header-profile" id="profileButton" aria-label="Open account details">
+                    <span class="header-avatar" id="headerAvatar">F</span>
+                    <span class="header-user">
+                        <strong id="headerUserName">Farmer</strong>
+                        <small id="headerUserRole">Farmer account</small>
+                    </span>
+                    <span class="profile-chevron">⌄</span>
+                </button>
+            </div>
+        </header>
+
+
+        <!-- Horizontal tabs -->
+        <nav class="workspace-tabs" aria-label="Workspace navigation">
+            <a href="dashboard.html" class="workspace-tab">
+                <span>⌂</span> Overview
+            </a>
+
+            <a href="farms.html" class="workspace-tab active" aria-current="page">
+                <span>▤</span> Farms
+            </a>
+
+            <a href="crops.html" class="workspace-tab">
+                <span>♧</span> Crops
+            </a>
+
+            <a href="crop-intelligence.html" class="workspace-tab">
+                <span>✳</span> Crop intelligence
+            </a>
+
+            <a href="dashboard.html#weatherSection" class="workspace-tab">
+                <span>☼</span> Current weather
+            </a>
+        </nav>
+
+
+        <div class="page-content">
+
+            <!-- Page heading -->
+            <section class="page-heading">
+                <div>
+                    <span class="section-kicker">FARM MANAGEMENT</span>
+                    <h2>Your farms, <span>in one place.</span></h2>
+                    <p>
+                        Keep your farm locations, land sizes, and soil
+                        information organized in one workspace.
+                    </p>
+                </div>
+
+                <button type="button" class="primary-button" id="openAddFarmBtn">
+                    <span class="button-plus">＋</span>
+                    Add new farm
+                </button>
+            </section>
+
+
+            <!-- Summary cards -->
+            <section class="summary-grid" aria-label="Farm statistics">
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">TOTAL FARMS</span>
+                        <span class="summary-icon icon-green" aria-hidden="true">▤</span>
+                    </div>
+                    <strong class="summary-number" id="totalFarms">0</strong>
+                    <div class="summary-card-bottom">
+                        <span class="summary-description">Registered farm records</span>
+                        <span class="summary-indicator">Farm portfolio</span>
+                    </div>
+                </article>
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">TOTAL LAND</span>
+                        <span class="summary-icon icon-blue" aria-hidden="true">⌗</span>
+                    </div>
+                    <strong class="summary-number" id="totalLand">0 ac</strong>
+                    <div class="summary-card-bottom">
+                        <span class="summary-description">Combined farm area</span>
+                        <span class="summary-indicator">Converted to acres</span>
+                    </div>
+                </article>
+
+                <article class="summary-card">
+                    <div class="summary-card-top">
+                        <span class="summary-label">SOIL TYPES</span>
+                        <span class="summary-icon icon-olive" aria-hidden="true">♧</span>
+                    </div>
+                    <strong class="summary-number" id="soilTypes">0</strong>
+                    <div class="summary-card-bottom">
+                        <span class="summary-description">Distinct recorded types</span>
+                        <span class="summary-indicator">Across your farms</span>
+                    </div>
+                </article>
+
+            </section>
+
+
+            <!-- Farm list header -->
+            <section class="farms-section">
+
+                <div class="farms-section-heading">
+                    <div>
+                        <span class="section-kicker">YOUR LAND PORTFOLIO</span>
+                        <h2>Farm records</h2>
+                        <p>View and manage the farms registered to your account.</p>
+                    </div>
+
+                    <span class="farm-count-pill" id="farmCountLabel">0 farms</span>
+                </div>
+
+
+                <!-- Search and sorting -->
+                <div class="farms-toolbar">
+                    <label class="search-box" for="farmSearch">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            id="farmSearch"
+                            placeholder="Search by farm name, location or soil..."
+                            autocomplete="off"
+                        >
+                    </label>
+
+                    <label class="sort-control" for="farmSort">
+                        <span>Sort by</span>
+                        <select id="farmSort">
+                            <option value="newest">Recently added</option>
+                            <option value="name">Farm name</option>
+                            <option value="largest">Largest area</option>
+                            <option value="smallest">Smallest area</option>
+                        </select>
+                    </label>
+                </div>
+
+
+                <!-- Farm cards rendered from the API -->
+                <div class="farms-grid" id="farmsContainer" aria-live="polite">
+                    <div class="loading-state">
+                        <span class="loading-spinner"></span>
+                        Loading your farms...
+                    </div>
+                </div>
+
+                <div class="farms-end-note">
+                    <span class="note-dot"></span>
+                    Your farm information is linked to your SmartAgri account.
+                </div>
+
+            </section>
+
+
+            <footer class="page-footer">
+                <span>SMARTAGRI <b>•</b> FARMER PORTAL</span>
+                <span>Better records. Better farm decisions.</span>
+            </footer>
+        </div>
+
+    </main>
+</div>
+
+
+<!-- Add/Edit farm modal -->
+<div class="modal hidden" id="farmModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+
+    <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="farmModalTitle">
+
+        <div class="modal-header">
+            <span class="modal-icon" aria-hidden="true">▤</span>
+            <button type="button" class="modal-close" id="closeFarmModal" aria-label="Close form">×</button>
+
+            <span class="section-kicker">FARM DETAILS</span>
+            <h2 id="farmModalTitle">Add a new farm</h2>
+            <p class="modal-description">
+                Enter accurate details so your farm records remain useful.
+            </p>
+        </div>
+
+        <form id="farmForm">
+            <input type="hidden" id="farmId">
+
+            <div class="form-group">
+                <label for="farmName">Farm name <span>*</span></label>
+                <input
+                    type="text"
+                    id="farmName"
+                    maxlength="120"
+                    placeholder="e.g. Green Valley Farm"
+                    autocomplete="organization"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="farmLocation">Location <span>*</span></label>
+                <input
+                type="text"
+                id="farmLocation"
+                list="farmLocationOptions"
+                maxlength="255"
+                placeholder="e.g. Thika, Kiambu County"
+                autocomplete="off"
+                required
+            >
+            
+            <datalist id="farmLocationOptions"></datalist>
+                <small class="field-hint">
+                    Enter the town, county, or area where the farm is located.
+                </small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="farmSize">Farm size <span>*</span></label>
+                    <input
+                        type="number"
+                        id="farmSize"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="e.g. 10"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="farmSizeUnit">Unit</label>
+                    <select id="farmSizeUnit" required>
+                        <option value="acres">Acres</option>
+                        <option value="hectares">Hectares</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="soilType">Soil type</label>
+                <select id="soilType">
+                    <option value="">Not recorded</option>
+                    <option value="Loam">Loam</option>
+                    <option value="Clay">Clay</option>
+                    <option value="Sandy">Sandy</option>
+                    <option value="Silty">Silty</option>
+                    <option value="Clay Loam">Clay loam</option>
+                    <option value="Sandy Loam">Sandy loam</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-message" id="farmFormMessage" role="status" aria-live="polite"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-button" id="cancelFarmBtn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-button" id="saveFarmBtn">
+                    Save farm
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+
+<!-- Toast -->
+<div class="toast" id="farmsToast" role="status" aria-live="polite"></div>
+
+<script src="js/farms.js"></script>
+<script src="js/kenya-location-autocomplete.js"></script>
+
+</body>
+</html>

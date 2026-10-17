@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmer Registration | Smart Agriculture</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        min-height: 100vh;
+        background: #f4f7f5;
+    }
+
+    .page {
+        min-height: 100vh;
+        display: flex;
+    }
+
+    /* LEFT SIDE */
+
+    .left {
+        width: 45%;
+        min-height: 100vh;
+        padding: 55px;
+        color: white;
+
+        background:
+            linear-gradient(
+                rgba(10, 83, 45, 0.94),
+                rgba(23, 107, 58, 0.94)
+            );
+
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background: rgba(255,255,255,0.15);
+
+        font-size: 25px;
+    }
+
+    .brand h1 {
+        font-size: 22px;
+    }
+
+    .brand p {
+        margin-top: 4px;
+        font-size: 12px;
+        opacity: 0.8;
+    }
+
+    .hero {
+        max-width: 520px;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+
+        background: rgba(255,255,255,0.13);
+
+        color: #ffd36b;
+
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .hero h2 {
+        margin-top: 18px;
+        font-size: 52px;
+        line-height: 1.05;
+    }
+
+    .hero p {
+        margin-top: 20px;
+        line-height: 1.7;
+        font-size: 15px;
+        color: rgba(255,255,255,0.8);
+    }
+
+    .features {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .feature-icon {
+        width: 40px;
+        height: 40px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 9px;
+
+        background: rgba(255,255,255,0.12);
+    }
+
+    .feature strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .feature small {
+        display: block;
+        margin-top: 3px;
+        font-size: 11px;
+        opacity: 0.7;
+    }
+
+    /* RIGHT SIDE */
+
+    .right {
+        width: 55%;
+        min-height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        padding: 40px;
+        background: white;
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 520px;
+    }
+
+    .form-header {
+        margin-bottom: 25px;
+    }
+
+    .label {
+        color: #176b3a;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1.5px;
+    }
+
+    .form-header h2 {
+        margin-top: 8px;
+        font-size: 30px;
+        color: #101828;
+    }
+
+    .form-header p {
+        margin-top: 8px;
+        color: #667085;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* MESSAGE */
+
+    .message {
+        display: none;
+        padding: 14px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .error {
+        background: #fff1f0;
+        border: 1px solid #ffccc7;
+        color: #b42318;
+    }
+
+    .success {
+        background: #ecfdf3;
+        border: 1px solid #abefc6;
+        color: #067647;
+    }
+
+    .success strong {
+        font-size: 15px;
+    }
+
+    .farmer-id {
+        margin-top: 12px;
+        padding: 14px;
+
+        border-radius: 7px;
+
+        background: white;
+
+        border: 1px solid #abefc6;
+
+        font-size: 20px;
+        font-weight: bold;
+
+        text-align: center;
+
+        letter-spacing: 1px;
+    }
+
+    .save-message {
+        margin-top: 8px;
+        font-size: 12px;
+    }
+
+    /* FORM */
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+    }
+
+    .form-group {
+        flex: 1;
+        margin-bottom: 17px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 7px;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        color: #344054;
+    }
+
+    input {
+        width: 100%;
+        height: 47px;
+
+        padding: 0 14px;
+
+        border: 1px solid #d0d5dd;
+        border-radius: 7px;
+
+        outline: none;
+
+        font-size: 14px;
+
+        transition: 0.2s;
+    }
+
+    input:focus {
+        border-color: #176b3a;
+
+        box-shadow:
+            0 0 0 3px rgba(23,107,58,0.1);
+    }
+
+    .checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+
+        margin: 10px 0 20px;
+
+        font-size: 12px;
+        color: #667085;
+        line-height: 1.5;
+    }
+
+    .checkbox input {
+        width: auto;
+        height: auto;
+        margin-top: 2px;
+    }
+
+    button {
+        width: 100%;
+        height: 49px;
+
+        border: none;
+        border-radius: 7px;
+
+        background: #176b3a;
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: bold;
+
+        cursor: pointer;
+
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #0e4d2b;
+    }
+
+    button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .login {
+        text-align: center;
+        margin-top: 20px;
+
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .login a {
+        color: #176b3a;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 25px;
+
+        color: #98a2b3;
+        font-size: 10px;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 850px) {
+
+        .page {
+            display: block;
+        }
+
+        .left {
+            display: none;
+        }
+
+        .right {
+            width: 100%;
+            min-height: 100vh;
+            padding: 25px 18px;
+        }
+
+        .form-header h2 {
+            font-size: 26px;
+        }
+
+        .form-row {
+            display: block;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="page">
+<!-- LEFT -->
+<section class="left">
+
+    <div class="brand">
+
+        <div class="logo">
+            🌱
+        </div>
+
+        <div>
+            <h1>Smart Agriculture</h1>
+            <p>Agricultural Intelligence Portal</p>
+        </div>
+
+    </div>
+
+
+    <div class="hero">
+
+        <span class="tag">
+            FARMER PORTAL
+        </span>
+
+        <h2>
+            Grow smarter.<br>
+            Farm better.
+        </h2>
+
+        <p>
+            Join Smart Agriculture and manage your
+            farms, crops, weather and agricultural
+            intelligence from one platform.
+        </p>
+
+    </div>
+
+
+    <div class="features">
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                🌾
+            </div>
+
+            <div>
+                <strong>Farm Management</strong>
+                <small>Manage your farms from one place.</small>
+            </div>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                ☁️
+            </div>
+
+            <div>
+                <strong>Weather Intelligence</strong>
+                <small>Monitor conditions affecting your crops.</small>
+            </div>
+
+        </div>
+
+
+        <div class="feature">
+
+            <div class="feature-icon">
+                🔬
+            </div>
+
+            <div>
+                <strong>Crop Intelligence</strong>
+                <small>Receive intelligent crop insights.</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RIGHT -->
+<section class="right">
+
+    <div class="form-container">
+
+        <div class="form-header">
+
+            <span class="label">
+                CREATE ACCOUNT
+            </span>
+
+            <h2>
+                Register as a Farmer
+            </h2>
+
+            <p>
+                Create your Smart Agriculture account
+                to start managing your farm.
+            </p>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        <div
+            id="errorMessage"
+            class="message error"
+        >
+            <strong>Error:</strong>
+            <span id="errorText"></span>
+        </div>
+
+
+        <!-- SUCCESS -->
+
+        <div
+            id="successMessage"
+            class="message success"
+        >
+
+            <strong>
+                Registration Successful!
+            </strong>
+
+            <p style="margin-top:8px;">
+                Your Farmer ID is:
+            </p>
+
+            <div
+                id="farmerIdDisplay"
+                class="farmer-id"
+            >
+            </div>
+
+            <p class="save-message">
+                Save this Farmer ID. You will use it
+                together with your password to log in.
+            </p>
+
+            <button
+                type="button"
+                id="goLogin"
+                style="margin-top:15px;"
+            >
+                Continue to Login
+            </button>
+
+        </div>
+
+
+        <!-- REGISTRATION FORM -->
+
+        <form id="registerForm">
+
+            <div class="form-group">
+
+                <label for="fullName">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="e.g. 0712345678"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="location">
+                    Farm / County Location
+                </label>
+
+                <input
+                    type="text"
+                    id="location"
+                    placeholder="e.g. Baringo"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Minimum 6 characters"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="confirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Repeat password"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <label class="checkbox">
+
+                <input
+                    type="checkbox"
+                    id="terms"
+                    required
+                >
+
+                <span>
+                    I agree to the Smart Agriculture
+                    terms and conditions.
+                </span>
+
+            </label>
+
+
+            <button
+                type="submit"
+                id="registerButton"
+            >
+                Create Farmer Account
+            </button>
+
+        </form>
+
+
+        <div class="login">
+
+            Already have an account?
+
+            <a href="login.html">
+                Login here
+            </a>
+
+        </div>
+
+
+        <div class="footer">
+
+            © 2026 Smart Agriculture ·
+            Agricultural Intelligence Platform
+
+        </div>
+
+    </div>
+
+</section>
+```
+
+</div>
+
+<!-- =======================================================
+     REGISTRATION JAVASCRIPT
+     ======================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    console.log("SmartAgri registration page loaded.");
+
+    const API_URL = "http://localhost:5000/api";
+
+    const form = document.getElementById("registerForm");
+
+    const button = document.getElementById("registerButton");
+
+    const errorMessage =
+        document.getElementById("errorMessage");
+
+    const errorText =
+        document.getElementById("errorText");
+
+    const successMessage =
+        document.getElementById("successMessage");
+
+    const farmerIdDisplay =
+        document.getElementById("farmerIdDisplay");
+
+    const goLogin =
+        document.getElementById("goLogin");
+
+
+    /* =====================================================
+       SHOW ERROR
+       ===================================================== */
+
+    function showError(message) {
+
+        errorText.textContent = " " + message;
+
+        errorMessage.style.display = "block";
+
+        successMessage.style.display = "none";
+
+    }
+
+
+    /* =====================================================
+       HIDE ERROR
+       ===================================================== */
+
+    function hideError() {
+
+        errorMessage.style.display = "none";
+
+        errorText.textContent = "";
+
+    }
+
+
+    /* =====================================================
+       REGISTER
+       ===================================================== */
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        hideError();
+
+
+        /* GET FORM VALUES */
+
+        const fullName =
+            document.getElementById("fullName").value.trim();
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const phone =
+            document.getElementById("phone").value.trim();
+
+        const location =
+            document.getElementById("location").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+
+        console.log("Registration data:");
+
+        console.log({
+            fullName,
+            email,
+            phone,
+            location
+        });
+
+
+        /* =================================================
+           FRONTEND VALIDATION
+           ================================================= */
+
+        if (!fullName) {
+
+            showError("Please enter your full name.");
+
+            return;
+
+        }
+
+
+        if (!email) {
+
+            showError("Please enter your email address.");
+
+            return;
+
+        }
+
+
+        if (!phone) {
+
+            showError("Please enter your phone number.");
+
+            return;
+
+        }
+
+
+        if (!location) {
+
+            showError(
+                "Please enter your farm or county location."
+            );
+
+            return;
+
+        }
+
+
+        if (!password) {
+
+            showError("Please create a password.");
+
+            return;
+
+        }
+
+
+        if (password.length < 6) {
+
+            showError(
+                "Password must contain at least 6 characters."
+            );
+
+            return;
+
+        }
+
+
+        if (password !== confirmPassword) {
+
+            showError(
+                "The passwords do not match."
+            );
+
+            return;
+
+        }
+
+
+        /* =================================================
+           LOADING
+           ================================================= */
+
+        button.disabled = true;
+
+        button.textContent = "Creating Account...";
+
+
+        try {
+
+            /* =============================================
+               SEND TO BACKEND
+               ============================================= */
+
+            const response = await fetch(
+                API_URL + "/auth/register",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        fullName: fullName,
+
+                        email: email,
+
+                        phone: phone,
+
+                        location: location,
+
+                        password: password
+
+                    })
+                }
+            );
+
+
+            /* =============================================
+               GET SERVER RESPONSE
+               ============================================= */
+
+            const text = await response.text();
+
+            console.log(
+                "Server response:",
+                text
+            );
+
+
+            let data;
+
+            try {
+
+                data = JSON.parse(text);
+
+            } catch (error) {
+
+                console.error(
+                    "Invalid JSON response:",
+                    text
+                );
+
+                throw new Error(
+                    "The server returned an invalid response."
+                );
+
+            }
+
+
+            /* =============================================
+               SERVER ERROR
+               ============================================= */
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    "Registration failed."
+                );
+
+            }
+
+
+            /* =============================================
+               GET FARMER ID
+               ============================================= */
+
+            const farmerId =
+                data.farmerId;
+
+
+            if (!farmerId) {
+
+                throw new Error(
+                    "Account was created but Farmer ID was not returned by the server."
+                );
+
+            }
+
+
+            /* =============================================
+               SAVE FARMER ID
+               ============================================= */
+
+            localStorage.setItem(
+                "smartAgriFarmerId",
+                farmerId
+            );
+
+
+            /* =============================================
+               SHOW SUCCESS
+               ============================================= */
+
+            farmerIdDisplay.textContent =
+                farmerId;
+
+            form.style.display = "none";
+
+            successMessage.style.display = "block";
+
+
+            console.log(
+                "Registration successful:",
+                farmerId
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Registration error:",
+                error
+            );
+
+            showError(
+                error.message ||
+                "Unable to register farmer."
+            );
+
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent =
+                "Create Farmer Account";
+
+        }
+
+    });
+
+
+    /* =====================================================
+       GO TO LOGIN
+       ===================================================== */
+
+    goLogin.addEventListener("click", function () {
+
+        window.location.href = "login.html";
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
