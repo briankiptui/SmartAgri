@@ -1,0 +1,137 @@
+/* =====================================================
+   SMARTAGRI — PROFESSIONAL COLOR THEME
+   Forest Green | Emerald | Cream | Gold
+   Preserves the existing page layouts.
+   ===================================================== */
+
+   :root {
+    --agri-forest: #12372A;
+    --agri-forest-light: #1B4D38;
+    --agri-emerald: #198754;
+    --agri-emerald-dark: #146C43;
+    --agri-fresh: #35A66F;
+    --agri-gold: #D8A64E;
+
+    --agri-cream: #F5F7F2;
+    --agri-white: #FFFFFF;
+    --agri-slate: #263238;
+    --agri-muted: #6B7C74;
+
+    --agri-border: #DCE6DE;
+    --agri-success-bg: #E6F4EA;
+    --agri-warning: #E9A23B;
+    --agri-warning-bg: #FFF4DD;
+    --agri-danger: #DC3545;
+    --agri-danger-bg: #FCE8EA;
+
+    --agri-radius: 12px;
+    --agri-transition: 0.25s ease;
+}
+
+/* Main text */
+body {
+    color: var(--agri-slate);
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--agri-forest);
+}
+
+/* Links */
+a {
+    transition: color var(--agri-transition);
+}
+
+a:hover {
+    color: var(--agri-emerald);
+}
+
+/* Buttons */
+button,
+.btn,
+.button {
+    transition:
+        background-color var(--agri-transition),
+        border-color var(--agri-transition),
+        box-shadow var(--agri-transition),
+        transform var(--agri-transition);
+}
+
+/* Primary buttons */
+.btn-primary,
+button.primary,
+button[type="submit"] {
+    background-color: var(--agri-emerald);
+    border-color: var(--agri-emerald);
+    color: var(--agri-white);
+}
+
+.btn-primary:hover,
+button.primary:hover,
+button[type="submit"]:hover {
+    background-color: var(--agri-emerald-dark);
+    border-color: var(--agri-emerald-dark);
+}
+
+/* Form fields */
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--agri-emerald);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(25 135 84 / 14%);
+}
+
+/* Tables */
+table th {
+    color: var(--agri-forest);
+}
+
+/* Text selection */
+::selection {
+    background: var(--agri-emerald);
+    color: var(--agri-white);
+}
+
+/* Success indicators */
+.badge-success,
+.status-success,
+.text-success {
+    color: var(--agri-emerald);
+}
+
+/* Warning indicators */
+.badge-warning,
+.status-warning {
+    color: #8A5A00;
+}
+
+/* Error indicators */
+.badge-danger,
+.status-danger,
+.text-danger {
+    color: var(--agri-danger);
+}
+
+/* Keyboard accessibility */
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--agri-gold);
+    outline-offset: 3px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

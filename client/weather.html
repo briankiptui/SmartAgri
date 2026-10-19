@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#143d2b">
+
+    <title>Weather Intelligence | SmartAgri</title>
+
+    <link rel="stylesheet" href="css/weather.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="dashboard.html" class="brand">
+            <div class="brand-icon">🌱</div>
+
+            <div>
+                <strong>Smart<span>Agri</span></strong>
+                <small>FARMER INTELLIGENCE</small>
+            </div>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <a href="dashboard.html">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="farms.html">
+                <span>▤</span> My Farms
+            </a>
+
+            <a href="crops.html">
+                <span>♧</span> My Crops
+            </a>
+
+            <a href="crop-intelligence.html">
+                <span>✳</span> Crop Intelligence
+            </a>
+
+            <a href="weather.html" class="active" aria-current="page">
+                <span>☀</span> Weather
+            </a>
+
+            <a href="alerts.html">
+                <span>⚑</span> Alerts
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+                <strong>Weather Intelligence</strong>
+
+                <p>
+                    Monitor current weather conditions
+                    and make informed farming decisions.
+                </p>
+            </div>
+
+            <button id="logoutBtn" class="logout-btn" type="button">
+                Log out
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                SMART AGRICULTURE
+                <span>/</span>
+                WEATHER INTELLIGENCE
+            </div>
+
+            <div class="topbar-right">
+
+                <span id="currentDate"></span>
+
+                <div class="user-profile">
+                    <div class="avatar" id="userAvatar">F</div>
+
+                    <div>
+                        <strong id="userName">Farmer</strong>
+                        <small>Farmer account</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <!-- PAGE HEADING -->
+            <section class="page-heading">
+
+                <div>
+
+                    <div class="eyebrow">
+                        ENVIRONMENTAL MONITORING
+                    </div>
+
+                    <h1>
+                        Weather <span>Intelligence.</span>
+                    </h1>
+
+                    <p>
+                        Monitor current weather conditions
+                        affecting your agricultural operations.
+                    </p>
+
+                </div>
+
+                <button id="refreshWeatherBtn" class="refresh-btn" type="button">
+                    ↻ Refresh Weather
+                </button>
+
+            </section>
+
+            <!-- STATUS -->
+            <div id="weatherStatus" class="status-message" role="status" aria-live="polite">
+                Loading weather information...
+            </div>
+
+            <!-- WEATHER HERO -->
+            <section class="weather-hero">
+
+                <div class="hero-left">
+
+                    <div class="location-label">
+                        CURRENT FARM WEATHER
+                    </div>
+
+                    <h2 id="weatherLocation">
+                        Loading location...
+                    </h2>
+
+                    <div class="temperature-row">
+
+                        <div class="weather-symbol" id="weatherIcon">
+                            ☀
+                        </div>
+
+                        <div class="temperature" id="temperature">
+                            --
+                        </div>
+
+                        <div class="degree">°C</div>
+
+                    </div>
+
+                    <h3 id="weatherCondition">
+                        Loading weather...
+                    </h3>
+
+                    <p id="weatherDescription">
+                        Retrieving current weather conditions.
+                    </p>
+
+                </div>
+
+                <div class="hero-right">
+
+                    <div class="hero-detail">
+                        <span>Feels Like</span>
+                        <strong id="feelsLike">--</strong>
+                    </div>
+
+                    <div class="hero-detail">
+                        <span>Humidity</span>
+                        <strong id="heroHumidity">--</strong>
+                    </div>
+
+                    <div class="hero-detail">
+                        <span>Wind Speed</span>
+                        <strong id="heroWind">--</strong>
+                    </div>
+
+                    <div class="hero-detail">
+                        <span>Last Updated</span>
+                        <strong id="lastUpdated">--</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- WEATHER METRICS -->
+            <section class="section-heading">
+
+                <div>
+                    <span>LIVE CONDITIONS</span>
+                    <h2>Weather Overview</h2>
+                </div>
+
+            </section>
+
+            <section class="metrics-grid">
+
+                <article class="metric-card">
+
+                    <div class="metric-icon"></div>
+
+                    <span>Temperature</span>
+
+                    <strong id="metricTemperature">--</strong>
+
+                    <p>Current air temperature</p>
+
+                </article>
+
+                <article class="metric-card">
+
+                    <div class="metric-icon"></div>
+
+                    <span>Humidity</span>
+
+                    <strong id="metricHumidity">--</strong>
+
+                    <p>Relative atmospheric humidity</p>
+
+                </article>
+
+                <article class="metric-card">
+
+                    <div class="metric-icon"></div>
+
+                    <span>Wind Speed</span>
+
+                    <strong id="metricWind">--</strong>
+
+                    <p>Current wind conditions</p>
+
+                </article>
+
+                <article class="metric-card">
+
+                    <div class="metric-icon"></div>
+
+                    <span>Air Pressure</span>
+
+                    <strong id="metricPressure">--</strong>
+
+                    <p>Atmospheric pressure</p>
+
+                </article>
+
+            </section>
+
+            <!-- FARMING INSIGHTS -->
+            <section class="insights-grid">
+
+                <article class="insight-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <span>AGRICULTURAL INTELLIGENCE</span>
+                            <h2>Farming Insights</h2>
+                        </div>
+
+                        <div class="heading-icon"></div>
+
+                    </div>
+
+                    <div id="farmingInsights" class="insights-list">
+                        <p>Waiting for weather information...</p>
+                    </div>
+
+                    <p class="disclaimer">
+                        These are general weather-based farming suggestions,
+                        not field-specific agronomic diagnoses.
+                    </p>
+
+                </article>
+
+                <article class="insight-card">
+
+                    <div class="card-heading">
+
+                        <div>
+                            <span>WEATHER MONITORING</span>
+                            <h2>Weather Status</h2>
+                        </div>
+
+                        <div class="heading-icon"></div>
+
+                    </div>
+
+                    <div class="monitoring-content">
+
+                        <div class="monitoring-row">
+                            <span>Weather service</span>
+                            <strong id="serviceStatus">Checking...</strong>
+                        </div>
+
+                        <div class="monitoring-row">
+                            <span>Location</span>
+                            <strong id="monitorLocation">--</strong>
+                        </div>
+
+                        <div class="monitoring-row">
+                            <span>Data source</span>
+                            <strong>OpenWeatherMap</strong>
+                        </div>
+
+                        <div class="monitoring-row">
+                            <span>Forecast availability</span>
+                            <strong>Not connected</strong>
+                        </div>
+
+                    </div>
+
+                    <p class="disclaimer">
+                        Current conditions are retrieved through the
+                        SmartAgri dashboard API. Forecast data is not
+                        included in this endpoint.
+                    </p>
+
+                </article>
+
+            </section>
+
+            <footer class="footer">
+                Smart Agricultural Intelligence & Disease Prediction Platform
+                <span>© 2026 SmartAgri</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/weather.js"></script>
+
+</body>
+</html>

@@ -188,6 +188,7 @@ async function notifyAdministrator(user) {
             "ADMIN_NOTIFICATION_EMAIL is not configured. " +
             "The registration notification was not sent."
         );
+
         return;
     }
 
@@ -291,6 +292,11 @@ SmartAgri Registration Notifications
 /* =========================================================
    REGISTER FARMER
    POST /api/auth/register
+
+   PERFORMANCE IMPROVEMENT:
+   - Save the account before sending emails.
+   - Return the HTTP response without waiting for SMTP.
+   - Attempt verification and admin emails in the background.
 ========================================================= */
 
 router.post("/register", async (req, res) => {
@@ -302,6 +308,8 @@ router.post("/register", async (req, res) => {
             location,
             password
         } = req.body || {};
+
+        /* Validate required fields */
 
         if (
             typeof fullName !== "string" ||
@@ -362,6 +370,8 @@ router.post("/register", async (req, res) => {
             });
         }
 
+        /* Check whether the email already exists */
+
         const [emailRows] = await db.query(
             "SELECT id FROM users WHERE email = ? LIMIT 1",
             [cleanEmail]
@@ -373,6 +383,8 @@ router.post("/register", async (req, res) => {
                 message: "An account with this email already exists."
             });
         }
+
+        /* Check whether the phone number already exists */
 
         const [phoneRows] = await db.query(
             "SELECT id FROM users WHERE phone = ? LIMIT 1",
@@ -387,6 +399,8 @@ router.post("/register", async (req, res) => {
             });
         }
 
+        /* Hash the password before saving */
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
         let result;
@@ -394,13 +408,16 @@ router.post("/register", async (req, res) => {
         let inserted = false;
 
         /*
-         * Prepare a hashed six-digit code before inserting.
-         * The raw code is never stored in MySQL.
+         * Generate the verification code and store only its hash.
+         * The raw code will be sent to the farmer's email.
          */
 
         const verificationCode = generateVerificationCode();
+
         const verificationCodeHash =
             hashVerificationCode(verificationCode);
+
+        /* Insert the farmer account */
 
         for (let attempt = 0; attempt < 5; attempt++) {
             farmerId = generateFarmerId();
@@ -484,52 +501,63 @@ router.post("/register", async (req, res) => {
         };
 
         /*
-         * Attempt the farmer verification email.
+         * Start sending the verification email in the background.
          *
-         * If delivery fails, retain the account and allow the
-         * farmer to request another code through the resend route.
+         * Do not await this promise: SMTP delays should not
+         * keep the registration HTTP request waiting.
          */
 
-        let verificationEmailSent = false;
-
-        try {
-            await sendVerificationEmail(
-                newUser,
-                verificationCode
-            );
-
-            verificationEmailSent = true;
-
-        } catch (emailError) {
-            console.error(
-                "REGISTRATION VERIFICATION EMAIL ERROR:",
-                emailError.message
-            );
-        }
+        setImmediate(() => {
+            sendVerificationEmail(newUser, verificationCode)
+                .then(() => {
+                    console.log(
+                        `Verification email sent for Farmer ID: ${farmerId}`
+                    );
+                })
+                .catch((emailError) => {
+                    console.error(
+                        "REGISTRATION VERIFICATION EMAIL ERROR:",
+                        emailError.message
+                    );
+                });
+        });
 
         /*
-         * Notify the administrator independently.
+         * Notify the administrator independently in the background.
+         *
          * An administrator email failure must not invalidate
          * the farmer's registration.
          */
 
-        try {
-            await notifyAdministrator(newUser);
+        setImmediate(() => {
+            notifyAdministrator(newUser)
+                .then(() => {
+                    console.log(
+                        `Administrator notified about Farmer ID: ${farmerId}`
+                    );
+                })
+                .catch((adminEmailError) => {
+                    console.error(
+                        "ADMIN REGISTRATION NOTIFICATION ERROR:",
+                        adminEmailError.message
+                    );
+                });
+        });
 
-        } catch (adminEmailError) {
-            console.error(
-                "ADMIN REGISTRATION NOTIFICATION ERROR:",
-                adminEmailError.message
-            );
-        }
+        /*
+         * Return the response immediately after the account
+         * has been successfully saved.
+         *
+         * verificationEmailSent is null because the background
+         * email operation has not necessarily finished.
+         */
 
         return res.status(201).json({
             success: true,
-            message: verificationEmailSent
-                ? "Account created. Check your email for your verification code."
-                : "Account created, but the verification email could not be sent. Use Resend Code to try again.",
+            message:
+                "Account created. Your verification code is being sent to your email.",
             requiresEmailVerification: true,
-            verificationEmailSent,
+            verificationEmailSent: null,
             farmerId,
             user: {
                 id: newUser.id,
@@ -573,12 +601,6 @@ router.post("/register", async (req, res) => {
 /* =========================================================
    VERIFY EMAIL
    POST /api/auth/verify-email
-
-   Request:
-   {
-       "email": "farmer@example.com",
-       "code": "123456"
-   }
 ========================================================= */
 
 router.post("/verify-email", async (req, res) => {
@@ -689,11 +711,6 @@ router.post("/verify-email", async (req, res) => {
 /* =========================================================
    RESEND VERIFICATION CODE
    POST /api/auth/resend-verification
-
-   Request:
-   {
-       "email": "farmer@example.com"
-   }
 ========================================================= */
 
 router.post("/resend-verification", async (req, res) => {
@@ -738,10 +755,6 @@ router.post("/resend-verification", async (req, res) => {
             ]
         );
 
-        /*
-         * Use a generic response to avoid exposing account existence.
-         */
-
         if (users.length === 0) {
             return res.json({
                 success: true,
@@ -769,11 +782,6 @@ router.post("/resend-verification", async (req, res) => {
 
         const code = generateVerificationCode();
         const codeHash = hashVerificationCode(code);
-
-        /*
-         * Reserve the new code and start the cooldown before
-         * attempting delivery, preventing rapid repeated sends.
-         */
 
         const [updateResult] = await db.query(
             `
@@ -902,10 +910,6 @@ router.post("/login", async (req, res) => {
                 message: "Invalid Farmer ID or password."
             });
         }
-
-        /*
-         * Do not issue a JWT until email verification is complete.
-         */
 
         if (Number(user.email_verified) !== 1) {
             return res.status(403).json({
@@ -1237,7 +1241,7 @@ router.post("/reset-password", async (req, res) => {
         return res.status(500).json({
             success: false,
             message:
-                "Unable to reset your password right now. Please try again later."
+                "Unable to reset your password right now. Please try again."
         });
     }
 });

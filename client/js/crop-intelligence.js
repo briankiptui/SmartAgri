@@ -744,7 +744,10 @@ document.addEventListener("DOMContentLoaded", () => {
         humidity: $("advisorHumidity"), rainfall: $("advisorRainfall"),
         days: $("advisorDays"), risks: $("advisorRisks"),
         results: $("advisorResultsPanel"), recommendations: $("advisorRecommendations"),
-        forecastRows: $("advisorForecastRows")
+        forecastRows: $("advisorForecastRows"),
+        outlook9Title: $("outlook9Title"), outlook9Text: $("outlook9Text"), outlook9Actions: $("outlook9Actions"),
+        outlook12Title: $("outlook12Title"), outlook12Text: $("outlook12Text"), outlook12Actions: $("outlook12Actions"),
+        calendar: $("plantingCalendarGrid"), calendarYear: $("calendarYearLabel"), calendarCaveat: $("calendarCaveat")
     };
 
     function advisorStatus(message, tone = "normal") {
@@ -768,21 +771,183 @@ document.addEventListener("DOMContentLoaded", () => {
         return node;
     }
 
+    // Long-range planning uses the backend's monthly suitability results when available.
+    // It never presents historical climate averages as a deterministic weather forecast.
+    function renderSeasonalPlanning(data) {
+        const now = new Date();
+        const recommendations = Array.isArray(data.recommendations) ? data.recommendations
+            : Array.isArray(data.cropRecommendations) ? data.cropRecommendations
+            : Array.isArray(data.rankings) ? data.rankings
+            : Array.isArray(data.crops) ? data.crops : [];
+        const analysis = data.analysis || data.metadata || {};
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const asArray = value => Array.isArray(value) ? value : value == null ? [] : [value];
+
+        function monthEntry(value, fallbackYear) {
+            if (value == null) return null;
+            if (typeof value === "number" && value >= 1 && value <= 12) {
+                return { month: value - 1, year: fallbackYear, score: null };
+            }
+            if (typeof value === "string") {
+                const match = value.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s*(?:[,/-]\s*|\s+)?(20\d{2})?/i);
+                if (match) return { month: monthNames.findIndex(name => name.toLowerCase() === match[1].toLowerCase()), year: Number(match[2]) || fallbackYear, score: null };
+                const numeric = value.match(/^(\d{1,2})(?:[-/](20\d{2}))?$/);
+                if (numeric && Number(numeric[1]) >= 1 && Number(numeric[1]) <= 12) return { month: Number(numeric[1]) - 1, year: Number(numeric[2]) || fallbackYear, score: null };
+                return null;
+            }
+            if (typeof value !== "object") return null;
+            let monthValue = value.month ?? value.monthName ?? value.plantingMonth ?? value.name ?? value.date;
+            let year = Number(value.year || value.plantingYear || fallbackYear) || fallbackYear;
+            if (typeof monthValue === "string" && /^20\d{2}-\d{2}/.test(monthValue)) {
+                const date = new Date(`${monthValue.slice(0, 7)}-01T00:00:00`);
+                if (!Number.isNaN(date.getTime())) return { month: date.getMonth(), year: date.getFullYear(), score: Number(value.score ?? value.suitabilityScore ?? value.rating) };
+            }
+            if (typeof monthValue === "string") {
+                const found = monthNames.findIndex(name => name.toLowerCase() === monthValue.trim().toLowerCase());
+                if (found >= 0) return { month: found, year, score: Number(value.score ?? value.suitabilityScore ?? value.rating) };
+                const parsed = monthEntry(monthValue, year);
+                if (parsed) return { ...parsed, score: Number(value.score ?? value.suitabilityScore ?? value.rating) || parsed.score };
+            }
+            if (typeof monthValue === "number" && monthValue >= 1 && monthValue <= 12) return { month: monthValue - 1, year, score: Number(value.score ?? value.suitabilityScore ?? value.rating) };
+            return null;
+        }
+
+        function entriesFor(crop, key, fallbackYear) {
+            return asArray(crop && crop[key]).map(entry => monthEntry(entry, fallbackYear)).filter(Boolean);
+        }
+
+        const evaluated = recommendations.map(crop => ({
+            crop,
+            best: entriesFor(crop, "bestPlantingMonths", now.getFullYear()),
+            all: entriesFor(crop, "allEvaluatedMonths", now.getFullYear())
+        }));
+        const topCrops = recommendations.slice(0, 3).map(item => item.crop || item.name).filter(Boolean);
+        const cropLabel = topCrops.length ? topCrops.join(", ") : "locally suitable crops";
+        const lat = Number(advisor.latitude.value);
+        const lon = Number(advisor.longitude.value);
+        const eastAfricaPattern = Number.isFinite(lat) && Number.isFinite(lon) && lat >= -5.5 && lat <= 5.5 && lon >= 33 && lon <= 42.5;
+        const dateLabel = date => date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+        const windowEnd9 = new Date(now.getFullYear(), now.getMonth() + 8, 1);
+        const windowEnd12 = new Date(now.getFullYear(), now.getMonth() + 11, 1);
+
+        function upcomingBestMonths(horizon) {
+            const end = new Date(now.getFullYear(), now.getMonth() + horizon, 1);
+            const found = [];
+            evaluated.forEach(({ crop, best, all }) => {
+                const source = best.length ? best : all;
+                source.forEach(entry => {
+                    const date = new Date(entry.year, entry.month, 1);
+                    if (date >= new Date(now.getFullYear(), now.getMonth(), 1) && date < end) {
+                        found.push({ crop: crop.crop || crop.name || "Crop", date, score: Number.isFinite(entry.score) ? entry.score : Number(crop.score) });
+                    }
+                });
+            });
+            found.sort((a, b) => b.score - a.score || a.date - b.date);
+            const seen = new Set();
+            return found.filter(item => {
+                const key = `${item.crop}|${item.date.getFullYear()}-${item.date.getMonth()}`;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            }).slice(0, 6);
+        }
+
+        const best9 = upcomingBestMonths(9);
+        const best12 = upcomingBestMonths(12);
+        const bestSummary = items => items.length
+            ? items.slice(0, 4).map(item => `${item.crop} (${dateLabel(item.date)}${Number.isFinite(item.score) ? `, score ${Math.round(item.score)}/100` : ""})`).join("; ")
+            : "No crop-specific monthly planting window was returned by the analysis. Use local extension guidance and the next seasonal forecast to set dates.";
+
+        setText(advisor.outlook9Title, `Next 9 months · ${now.getFullYear()}–${windowEnd9.getFullYear()}`);
+        setText(advisor.outlook9Text, `Planning window: ${dateLabel(now)}–${dateLabel(windowEnd9)}. ${best9.length ? `Top monthly planting windows from the returned suitability analysis: ${bestSummary(best9)}.` : `Prioritize ${cropLabel}; no scored planting months were supplied for this window.`} ${eastAfricaPattern ? "The seasonal notes use a broad East African rainfall pattern, not a local forecast." : "Confirm local season timing before committing seed or inputs."}`);
+        setText(advisor.outlook12Title, `Next 12 months · ${now.getFullYear()}–${windowEnd12.getFullYear()}`);
+        setText(advisor.outlook12Text, `Annual planning window: ${dateLabel(now)}–${dateLabel(windowEnd12)}. ${best12.length ? `Monthly planting windows: ${bestSummary(best12)}.` : `Use this cycle to plan around ${cropLabel} while checking local seasonal forecasts.`} Include crop rotation, input purchasing, harvest handling, storage and water reserves.`);
+
+        advisor.outlook9Actions.replaceChildren();
+        advisor.outlook12Actions.replaceChildren();
+        const actions9 = [
+            best9.length ? `Prepare for the first listed planting window: ${best9[0].crop} in ${dateLabel(best9[0].date)}; recheck weather nearer the date.` : "Check the next seasonal forecast and local planting calendar before sowing.",
+            "Use the short-range forecast for immediate field decisions; it is not a 9-month forecast.",
+            "Check soil condition, drainage, water access, seed availability and crop-specific input needs."
+        ];
+        const actions12 = [
+            best12.length ? `Budget seed and labour around the listed windows, beginning with ${best12[0].crop} in ${dateLabel(best12[0].date)}.` : "Set tentative planting windows with local extension advice, then update them as forecasts improve.",
+            "Plan rotation and soil-restoration periods between crops; avoid repeating the same crop without checking disease and nutrient risks.",
+            "Review the plan monthly. Historical climate patterns and suitability scores do not guarantee rainfall or crop success."
+        ];
+        actions9.forEach(item => advisorAddText(advisor.outlook9Actions, "li", item));
+        actions12.forEach(item => advisorAddText(advisor.outlook12Actions, "li", item));
+
+        advisor.calendar.replaceChildren();
+        setText(advisor.calendarYear, `${now.getFullYear()}–${windowEnd12.getFullYear()}`);
+        for (let offset = 0; offset < 12; offset++) {
+            const date = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+            const month = date.getMonth();
+            const matching = [];
+            evaluated.forEach(({ crop, best, all }) => {
+                const entries = best.length ? best : all;
+                const matches = entries.filter(entry => entry.month === month && entry.year === date.getFullYear());
+                if (matches.length) {
+                    const bestScore = Math.max(...matches.map(entry => Number.isFinite(entry.score) ? entry.score : Number(crop.score) || 0));
+                    matching.push({ name: crop.crop || crop.name || "Crop", score: bestScore, suitability: crop.suitability || "Preliminary fit" });
+                }
+            });
+            matching.sort((a, b) => b.score - a.score);
+            const seasonalNotes = () => {
+                if (eastAfricaPattern) {
+                    if ([2, 3, 4].includes(month)) return { season: "Long-rains planning", tone: "rain", task: "Prepare seedbeds and drainage; plant only after effective local rains establish.", risk: "Watch waterlogging, erosion and fungal pressure during prolonged wet spells." };
+                    if ([9, 10, 11].includes(month)) return { season: "Short-rains planning", tone: "rain", task: "Check local rain onset, prepare seed and inputs, and stagger planting where onset is uncertain.", risk: "Rainfall may be variable; avoid committing all seed before useful rain is established." };
+                    if ([0, 1].includes(month)) return { season: "Generally drier period", tone: "dry", task: "Plan water access, conserve soil moisture and maintain equipment; assess irrigation only where available.", risk: "Heat and moisture stress may constrain rain-fed planting." };
+                    return { season: "Drier / transition period", tone: "dry", task: "Review field performance, repair conservation structures, source inputs and prepare for the next local rains.", risk: "Timing varies by county, altitude, coast/arid zone and year." };
+                }
+                return { season: "Local seasonal check", tone: "neutral", task: "Check your local seasonal forecast and extension calendar before choosing planting dates.", risk: "Seasonal timing differs by region; do not treat this card as a weather prediction." };
+            };
+            const guidance = seasonalNotes();
+            const card = advisorAddText(advisor.calendar, "article", "", `calendar-month calendar-${guidance.tone}${offset === 0 ? " calendar-current" : ""}`);
+            const top = advisorAddText(card, "div", "", "calendar-month-top");
+            advisorAddText(top, "span", date.toLocaleDateString(undefined, { month: "short" }).toUpperCase(), "calendar-month-name");
+            advisorAddText(top, "span", String(date.getFullYear()), "calendar-year");
+            advisorAddText(card, "h4", offset === 0 ? `${guidance.season} · Current month` : guidance.season);
+            if (matching.length) {
+                advisorAddText(card, "p", "Scored planting windows from this analysis:");
+                const list = advisorAddText(card, "ul", "calendar-crop-list");
+                matching.slice(0, 3).forEach(item => advisorAddText(list, "li", `${item.name}${Number.isFinite(item.score) && item.score > 0 ? ` · ${Math.round(item.score)}/100` : ""}`));
+            } else {
+                advisorAddText(card, "p", "No crop-specific scored window was returned for this month. Check local guidance before planting.");
+            }
+            advisorAddText(card, "p", guidance.task);
+            const caution = advisorAddText(card, "p", "", "calendar-risk");
+            advisorAddText(caution, "strong", "Keep in mind: ");
+            caution.appendChild(document.createTextNode(guidance.risk));
+        }
+        const limitations = Array.isArray(analysis.limitations) ? analysis.limitations : [];
+        const keyLimitation = limitations.find(item => /historical|seasonal|planting calendar|guarantee|forecast/i.test(String(item)));
+        setText(advisor.calendarCaveat, `${eastAfricaPattern ? "Regional pattern shown for planning only: many East African areas have long rains around March–May and short rains around October–December, but timing varies by county, altitude, coast/arid zone and year. " : "General calendar only; seasonal timing differs by region and hemisphere. "}${keyLimitation ? String(keyLimitation) + " " : "Historical climate patterns and suitability scores are not guarantees of future weather or crop success. "}Confirm dates with local seasonal forecasts and agricultural extension advice.`);
+    }
+
     function renderAdvisor(data) {
-        const current = data.environment?.current || {};
-        const forecast = data.environment?.forecast || {};
+        const root = data && typeof data === "object" ? (data.data && typeof data.data === "object" ? data.data : data) : {};
+        data = root;
+        const environment = data.environment || data.weather || {};
+        const current = environment.current || data.currentWeather || data.current || {};
+        const forecast = environment.forecast || data.forecast || {};
         setText(advisor.temperature, advisorNumber(current.temperature, "°C"));
         setText(advisor.humidity, advisorNumber(current.humidity, "%", 0));
-        setText(advisor.rainfall, advisorNumber(forecast.rainfall7Days, " mm"));
-        setText(advisor.days, `${(forecast.days || []).length} days`);
+        setText(advisor.rainfall, advisorNumber(forecast.rainfall7Days ?? forecast.rainfallNext7Days ?? forecast.totalRainfall, " mm"));
+        const forecastDays = Array.isArray(forecast.days) ? forecast.days : Array.isArray(forecast.daily) ? forecast.daily : [];
+        setText(advisor.days, `${forecastDays.length || Number(forecast.forecastDays) || 0} days`);
         advisor.risks.replaceChildren();
-        (data.environment?.risks || []).forEach(risk => {
+        (environment.risks || data.risks || []).forEach(risk => {
             const row = advisorAddText(advisor.risks, "div", "", "advisor-risk");
             advisorAddText(row, "strong", `${risk.type || "Risk"} · ${risk.level || "Unknown"}`);
             advisorAddText(row, "p", risk.message || "");
         });
         advisor.recommendations.replaceChildren();
-        (data.recommendations || []).forEach(item => {
+        const cropRecommendations = Array.isArray(data.recommendations) ? data.recommendations
+            : Array.isArray(data.cropRecommendations) ? data.cropRecommendations
+            : Array.isArray(data.rankings) ? data.rankings
+            : Array.isArray(data.crops) ? data.crops : [];
+        cropRecommendations.forEach(item => {
             const card = advisorAddText(advisor.recommendations, "article", "", "advisor-crop");
             const head = advisorAddText(card, "div", "", "advisor-crop-head");
             advisorAddText(head, "h3", item.crop || "Crop");
@@ -796,12 +961,13 @@ document.addEventListener("DOMContentLoaded", () => {
             (item.reasons || []).slice(0, 3).forEach(reason => advisorAddText(list, "li", reason));
         });
         advisor.forecastRows.replaceChildren();
-        (forecast.days || []).forEach(day => {
+        forecastDays.forEach(day => {
             const row = document.createElement("tr");
-            [day.date, advisorNumber(day.maximumTemperature, "°C"), advisorNumber(day.minimumTemperature, "°C"), advisorNumber(day.rainfall, " mm"), advisorNumber(day.rainfallProbability, "%", 0)]
+            [day.date || day.time || day.day, advisorNumber(day.maximumTemperature ?? day.temperatureMax ?? day.temperature_2m_max, "°C"), advisorNumber(day.minimumTemperature ?? day.temperatureMin ?? day.temperature_2m_min, "°C"), advisorNumber(day.rainfall ?? day.precipitation ?? day.precipitation_sum, " mm"), advisorNumber(day.rainfallProbability ?? day.precipitationProbability ?? day.precipitation_probability_max, "%", 0)]
                 .forEach(value => advisorAddText(row, "td", value || "—"));
             advisor.forecastRows.appendChild(row);
         });
+        renderSeasonalPlanning(data);
         advisor.results.hidden = false;
     }
 

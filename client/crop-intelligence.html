@@ -213,7 +213,23 @@
                     <div class="panel-heading"><div class="panel-title-group"><span class="section-index">05</span><div><h2>Suggested crops</h2><p>Scores are preliminary screening indicators, not crop-success probabilities.</p></div></div></div>
                     <div id="advisorRecommendations" class="advisor-recommendations"></div>
                     <div class="advisor-forecast-wrap"><h3>Daily forecast</h3><div class="advisor-forecast-scroll"><table class="advisor-forecast-table"><thead><tr><th>Date</th><th>High</th><th>Low</th><th>Rainfall</th><th>Rain chance</th></tr></thead><tbody id="advisorForecastRows"></tbody></table></div></div>
-                    <p class="advisor-disclaimer">A 16-day forecast cannot predict the entire growing season. Verify seasonal rainfall, soil fertility, water supply and local agronomic advice before planting.</p>
+                    <section class="seasonal-outlook" aria-labelledby="seasonalOutlookTitle">
+                        <div class="seasonal-section-heading">
+                            <div><span class="seasonal-kicker">LONG-RANGE PLANNING</span><h3 id="seasonalOutlookTitle">9-month &amp; 12-month agricultural outlook</h3></div>
+                            <span class="seasonal-badge">Seasonal guidance</span>
+                        </div>
+                        <p class="seasonal-intro">Use these horizons to plan seed, labour, water and soil preparation. They are planning guidance based on broad seasonal patterns—not a live 9- or 12-month weather forecast.</p>
+                        <div class="seasonal-horizon-grid">
+                            <article class="seasonal-horizon-card"><div class="horizon-icon">↗</div><div><span>NEAR-TERM PLANNING</span><h4 id="outlook9Title">Next 9 months</h4><p id="outlook9Text">Run an environmental scan to build your location-specific planning view.</p></div><ul id="outlook9Actions"></ul></article>
+                            <article class="seasonal-horizon-card seasonal-horizon-card-wide"><div class="horizon-icon">◷</div><div><span>FULL-YEAR PLANNING</span><h4 id="outlook12Title">Next 12 months</h4><p id="outlook12Text">Use the annual cycle to plan rotations, inputs, storage and water reserves.</p></div><ul id="outlook12Actions"></ul></article>
+                        </div>
+                    </section>
+                    <section class="planting-calendar" aria-labelledby="plantingCalendarTitle">
+                        <div class="seasonal-section-heading"><div><span class="seasonal-kicker">MONTH-BY-MONTH GUIDE</span><h3 id="plantingCalendarTitle">Planting calendar</h3></div><span id="calendarYearLabel" class="seasonal-badge">12-month view</span></div>
+                        <div id="plantingCalendarGrid" class="planting-calendar-grid"><p class="advisor-placeholder">Run the environmental scan to generate your calendar.</p></div>
+                        <p class="calendar-caveat" id="calendarCaveat">Calendar entries are broad seasonal prompts. Actual planting dates vary by county, altitude, local rainfall onset, irrigation and crop variety.</p>
+                    </section>
+                    <p class="advisor-disclaimer">Short-range values come from the returned weather forecast. Long-range sections provide seasonal planning guidance only; they do not claim to predict rainfall or temperature 9–12 months ahead. Confirm planting decisions with local agricultural extension advice.</p>
                 </article>
             </section>
 

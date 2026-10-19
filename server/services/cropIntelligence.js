@@ -1,576 +1,421 @@
-// ========================================
-// SMART AGRI CROP INTELLIGENCE ENGINE
-// ========================================
+"use strict";
 
-// --------------------------------------------------
-// GENERIC CROP KNOWLEDGE
-// --------------------------------------------------
-// The system supports ANY crop.
-// These are broad agronomic heuristics, not crop-specific
-// prescriptions. More detailed crop profiles can be added
-// later without changing the API.
-// --------------------------------------------------
+/**
+ * SmartAgri Crop Intelligence Service
+ *
+ * Backend-only environmental analysis.
+ * This module must not contain browser APIs such as document,
+ * window, localStorage, or navigator.
+ *
+ * IMPORTANT:
+ * Environmental risk is not a confirmed plant disease diagnosis.
+ */
 
-function getCropProfile(cropName) {
-    const name = String(cropName || "").trim().toLowerCase();
+const RISK_LEVELS = {
+    LOW: "low",
+    MODERATE: "moderate",
+    HIGH: "high",
+    UNKNOWN: "unknown"
+};
 
-    // General profile for unknown/unlisted crops
-    const profile = {
-        name: cropName || "Crop",
-        coldLimit: 15,
-        heatLimit: 32,
-        lowHumidity: 35,
-        highHumidity: 80
-    };
-
-    // Common crop categories
+/**
+ * Convert a value to a finite number or null.
+ */
+function toNumber(value) {
     if (
-        name.includes("maize") ||
-        name.includes("corn")
+        value === null ||
+        value === undefined ||
+        value === ""
     ) {
-        return {
-            ...profile,
-            category: "cereal",
-            coldLimit: 10,
-            heatLimit: 35,
-            lowHumidity: 35,
-            highHumidity: 80
-        };
+        return null;
     }
 
-    if (
-        name.includes("bean") ||
-        name.includes("beans")
-    ) {
-        return {
-            ...profile,
-            category: "legume",
-            coldLimit: 12,
-            heatLimit: 32,
-            lowHumidity: 35,
-            highHumidity: 80
-        };
-    }
+    const number = Number(value);
 
-    if (
-        name.includes("tomato") ||
-        name.includes("tomatoes")
-    ) {
-        return {
-            ...profile,
-            category: "vegetable",
-            coldLimit: 10,
-            heatLimit: 30,
-            lowHumidity: 35,
-            highHumidity: 80
-        };
-    }
-
-    if (
-        name.includes("potato") ||
-        name.includes("potatoes")
-    ) {
-        return {
-            ...profile,
-            category: "tuber",
-            coldLimit: 7,
-            heatLimit: 30,
-            lowHumidity: 35,
-            highHumidity: 80
-        };
-    }
-
-    if (
-        name.includes("rice")
-    ) {
-        return {
-            ...profile,
-            category: "cereal",
-            coldLimit: 15,
-            heatLimit: 35,
-            lowHumidity: 40,
-            highHumidity: 85
-        };
-    }
-
-    if (
-        name.includes("wheat")
-    ) {
-        return {
-            ...profile,
-            category: "cereal",
-            coldLimit: 5,
-            heatLimit: 30,
-            lowHumidity: 30,
-            highHumidity: 80
-        };
-    }
-
-    return profile;
+    return Number.isFinite(number) ? number : null;
 }
 
-
-// --------------------------------------------------
-// GROWTH STAGE ANALYSIS
-// --------------------------------------------------
-
-function analyzeGrowthStage(growthStage) {
-
-    if (!growthStage) {
+/**
+ * Evaluate temperature conditions.
+ */
+function assessTemperature(temperature) {
+    if (temperature === null) {
         return {
-            stage: "Not specified",
-            message:
-                "Growth stage has not been specified. Update the crop record for more targeted advice."
+            status: "Temperature data unavailable",
+            message: "Temperature could not be assessed."
         };
     }
 
-    const stage = String(growthStage)
-        .trim()
-        .toLowerCase();
-
-    if (
-        stage.includes("seed") ||
-        stage.includes("germination")
-    ) {
+    if (temperature >= 35) {
         return {
-            stage: growthStage,
+            status: "Very hot conditions",
             message:
-                "During early establishment, monitor soil moisture closely and avoid prolonged moisture stress."
+                "High temperatures may cause heat stress in susceptible crops. " +
+                "Check soil moisture and observe plants for wilting."
         };
     }
 
-    if (
-        stage.includes("vegetative") ||
-        stage.includes("growth")
-    ) {
+    if (temperature >= 30) {
         return {
-            stage: growthStage,
+            status: "Warm conditions",
             message:
-                "During vegetative growth, monitor water availability, plant development, and signs of nutrient or pest stress."
+                "Monitor crops for heat stress, particularly during dry or windy weather."
         };
     }
 
-    if (
-        stage.includes("flower") ||
-        stage.includes("flowering")
-    ) {
+    if (temperature < 10) {
         return {
-            stage: growthStage,
+            status: "Cool conditions",
             message:
-                "During flowering, monitor moisture and heat conditions carefully because environmental stress can affect crop development."
-        };
-    }
-
-    if (
-        stage.includes("fruit") ||
-        stage.includes("fruiting") ||
-        stage.includes("grain")
-    ) {
-        return {
-            stage: growthStage,
-            message:
-                "During reproductive development, maintain close monitoring of moisture, disease symptoms, and environmental stress."
-        };
-    }
-
-    if (
-        stage.includes("matur") ||
-        stage.includes("harvest")
-    ) {
-        return {
-            stage: growthStage,
-            message:
-                "As the crop approaches maturity, monitor weather conditions and prepare field operations according to crop requirements."
+                "Cool temperatures may slow growth or stress temperature-sensitive crops."
         };
     }
 
     return {
-        stage: growthStage,
+        status: "Temperature within a broad moderate range",
         message:
-            `Continue monitoring the crop during the ${growthStage} stage.`
+            "Compare the current temperature with the requirements of your particular crop and variety."
     };
 }
 
+/**
+ * Evaluate relative humidity.
+ */
+function assessHumidity(humidity) {
+    if (humidity === null) {
+        return {
+            status: "Humidity data unavailable",
+            message: "Relative humidity could not be assessed."
+        };
+    }
 
-// --------------------------------------------------
-// MAIN CROP INTELLIGENCE FUNCTION
-// --------------------------------------------------
+    if (humidity >= 85) {
+        return {
+            status: "High humidity",
+            message:
+                "High humidity can favour some fungal or bacterial diseases, " +
+                "depending on the crop, pathogen and duration of leaf wetness."
+        };
+    }
 
-function analyzeCropWeather({
-    cropName,
-    growthStage,
+    if (humidity >= 70) {
+        return {
+            status: "Elevated humidity",
+            message:
+                "Monitor susceptible crops for disease symptoms, especially where foliage remains wet."
+        };
+    }
+
+    if (humidity < 30) {
+        return {
+            status: "Low humidity",
+            message:
+                "Dry air can increase moisture loss. Check crop water needs and soil moisture."
+        };
+    }
+
+    return {
+        status: "Moderate humidity",
+        message:
+            "Humidity alone cannot determine whether a crop will develop a disease."
+    };
+}
+
+/**
+ * Estimate environmental risk from the supplied weather observations.
+ *
+ * This is a simple rule-based screening tool, not a trained disease model.
+ */
+function assessDiseaseRisk({
     temperature,
     humidity,
     clouds,
     windSpeed,
     condition
 }) {
+    const reasons = [];
 
-    const recommendations = [];
-    const warnings = [];
-    const actions = [];
+    const normalizedCondition = String(condition || "")
+        .toLowerCase();
 
-    const profile = getCropProfile(cropName);
+    let score = 0;
 
-    const stageAnalysis =
-        analyzeGrowthStage(growthStage);
-
-    let temperatureStatus = "Suitable";
-    let humidityStatus = "Suitable";
-    let waterStatus = "Monitor";
-    let diseaseRisk = "Low";
-    let overallStatus = "Good";
-
-
-    // ========================================
-    // TEMPERATURE ANALYSIS
-    // ========================================
-
-    if (temperature < profile.coldLimit) {
-
-        temperatureStatus = "Low";
-
-        warnings.push(
-            `The current temperature of ${temperature}°C is below the general lower threshold being used for ${cropName || "this crop"}. Monitor for cold stress.`
-        );
-
-        actions.push(
-            "Monitor the crop for signs of cold stress and slowed growth."
-        );
-
-    } else if (temperature > profile.heatLimit) {
-
-        temperatureStatus = "High";
-
-        warnings.push(
-            `The current temperature of ${temperature}°C is above the general upper threshold being used for ${cropName || "this crop"}. Monitor for heat stress and increased moisture loss.`
-        );
-
-        actions.push(
-            "Check soil moisture and monitor plants for heat stress."
-        );
-
-    } else {
-
-        temperatureStatus = "Suitable";
-
-        recommendations.push(
-            `The current temperature of ${temperature}°C is within the general monitoring range used for ${cropName || "this crop"}.`
-        );
-    }
-
-
-    // ========================================
-    // HUMIDITY ANALYSIS
-    // ========================================
-
-    if (humidity < profile.lowHumidity) {
-
-        humidityStatus = "Low";
-
-        waterStatus = "High Attention";
-
-        warnings.push(
-            `Humidity is low at ${humidity}%. Moisture loss may increase.`
-        );
-
-        actions.push(
-            "Check soil moisture and consider irrigation if the soil is dry."
-        );
-
-    } else if (humidity > profile.highHumidity) {
-
-        humidityStatus = "High";
-
-        diseaseRisk = "Moderate";
-
-        warnings.push(
-            `Humidity is high at ${humidity}%, which can create favorable conditions for some fungal and moisture-related diseases.`
-        );
-
-        actions.push(
-            "Inspect leaves, stems, and other plant parts regularly for disease symptoms."
-        );
-
-    } else {
-
-        humidityStatus = "Moderate";
-
-        recommendations.push(
-            `Current humidity is ${humidity}%, which is within a moderate range.`
-        );
-    }
-
-
-    // ========================================
-    // CLOUD COVER ANALYSIS
-    // ========================================
-
-    if (clouds >= 80) {
-
-        recommendations.push(
-            `Cloud cover is high at ${clouds}%. Monitor rainfall conditions before applying additional irrigation.`
-        );
-
-        waterStatus =
-            waterStatus === "High Attention"
-                ? "High Attention"
-                : "Monitor";
-
-    } else if (clouds <= 25) {
-
-        recommendations.push(
-            `Cloud cover is relatively low at ${clouds}%.`
-        );
-
-        actions.push(
-            "Monitor soil moisture, especially if rainfall has been limited."
-        );
-
-    } else {
-
-        recommendations.push(
-            `Current cloud cover is ${clouds}%.`
-        );
-    }
-
-
-    // ========================================
-    // WEATHER CONDITION
-    // ========================================
-
-    if (condition) {
-
-        const weatherCondition =
-            String(condition).toLowerCase();
-
-        if (
-            weatherCondition.includes("rain") ||
-            weatherCondition.includes("drizzle")
-        ) {
-
-            recommendations.push(
-                `Current weather condition is ${condition}. Check recent rainfall before irrigation.`
-            );
-
-            actions.push(
-                "Avoid unnecessary irrigation immediately after substantial rainfall."
-            );
+    if (humidity !== null) {
+        if (humidity >= 90) {
+            score += 3;
+            reasons.push("Very high relative humidity");
+        } else if (humidity >= 80) {
+            score += 2;
+            reasons.push("High relative humidity");
+        } else if (humidity >= 70) {
+            score += 1;
+            reasons.push("Elevated relative humidity");
         }
+    }
 
+    if (clouds !== null && clouds >= 80) {
+        score += 1;
+        reasons.push("Extensive cloud cover");
+    }
+
+    if (
+        normalizedCondition.includes("rain") ||
+        normalizedCondition.includes("drizzle")
+    ) {
+        score += 2;
+        reasons.push("Rain or drizzle reported");
+    }
+
+    if (
+        normalizedCondition.includes("thunderstorm")
+    ) {
+        score += 2;
+        reasons.push("Thunderstorm conditions reported");
+    }
+
+    if (temperature !== null && humidity !== null) {
         if (
-            weatherCondition.includes("storm") ||
-            weatherCondition.includes("thunder")
+            temperature >= 18 &&
+            temperature <= 30 &&
+            humidity >= 80
         ) {
-
-            warnings.push(
-                "Storm-related weather is currently reported. Monitor the farm for heavy rainfall, wind damage, and waterlogging."
-            );
-
-            actions.push(
-                "Inspect drainage and vulnerable areas of the farm after severe weather."
+            score += 1;
+            reasons.push(
+                "Temperature and humidity may favour some plant pathogens"
             );
         }
     }
 
-
-    // ========================================
-    // WIND ANALYSIS
-    // ========================================
-
-    if (windSpeed > 8) {
-
-        warnings.push(
-            `Wind speed is relatively high at ${windSpeed} m/s. Young or exposed crops may be vulnerable to physical damage.`
-        );
-
-        actions.push(
-            "Inspect crops for broken stems, leaf damage, or lodging caused by strong winds."
-        );
-
-    } else {
-
-        recommendations.push(
-            "Current wind conditions are relatively moderate."
+    if (windSpeed !== null && windSpeed >= 10) {
+        reasons.push(
+            "Strong winds may damage plants or spread some airborne spores"
         );
     }
 
+    let level = RISK_LEVELS.LOW;
 
-    // ========================================
-    // DISEASE RISK ANALYSIS
-    // ========================================
+    if (score >= 5) {
+        level = RISK_LEVELS.HIGH;
+    } else if (score >= 2) {
+        level = RISK_LEVELS.MODERATE;
+    }
 
     if (
-        humidity >= 80 &&
-        clouds >= 70
+        temperature === null &&
+        humidity === null &&
+        clouds === null &&
+        !condition
     ) {
-
-        diseaseRisk = "High";
-
-        warnings.push(
-            "High humidity combined with high cloud cover may create environmental conditions favorable to some crop diseases."
-        );
-
-    } else if (
-        humidity >= 65 &&
-        clouds >= 60
-    ) {
-
-        diseaseRisk = "Moderate";
-
-        recommendations.push(
-            "Weather conditions indicate moderate environmental disease pressure. Increase crop scouting."
-        );
-
-    } else {
-
-        diseaseRisk = "Low";
+        level = RISK_LEVELS.UNKNOWN;
     }
 
+    const messages = {
+        low:
+            "The available observations indicate relatively limited weather-related warning signals. " +
+            "This does not mean the crop is disease-free.",
 
-    // ========================================
-    // GROWTH STAGE
-    // ========================================
+        moderate:
+            "Some weather conditions may favour plant health problems. " +
+            "Inspect susceptible crops and avoid unnecessary leaf wetness where practical.",
 
-    actions.push(
-        stageAnalysis.message
-    );
+        high:
+            "Several weather-related warning signals are present. " +
+            "Inspect crops carefully and seek local agricultural advice if symptoms appear.",
 
-
-    // ========================================
-    // WATER STATUS
-    // ========================================
-
-    if (waterStatus === "High Attention") {
-
-        warnings.push(
-            "Water availability requires close attention based on the current weather conditions."
-        );
-
-    } else {
-
-        recommendations.push(
-            "Monitor soil moisture and rainfall before making irrigation decisions."
-        );
-    }
-
-
-    // ========================================
-    // OVERALL STATUS
-    // ========================================
-
-    if (
-        temperatureStatus === "High" ||
-        temperatureStatus === "Low" ||
-        diseaseRisk === "High"
-    ) {
-
-        overallStatus = "Attention Required";
-
-    } else if (
-        diseaseRisk === "Moderate" ||
-        waterStatus === "High Attention"
-    ) {
-
-        overallStatus = "Monitor";
-
-    } else {
-
-        overallStatus = "Good";
-    }
-
-
-    // ========================================
-    // GENERAL FARM ACTIONS
-    // ========================================
-
-    actions.push(
-        "Continue monitoring weather conditions before irrigation, spraying, or other field operations."
-    );
-
-    actions.push(
-        "Record major changes in crop condition in the farm management system."
-    );
-
-
-    // ========================================
-    // RETURN INTELLIGENCE
-    // ========================================
+        unknown:
+            "There is insufficient weather information to estimate environmental risk."
+    };
 
     return {
-
-        crop: {
-            name: cropName || "Unknown crop",
-            category: profile.category || "general"
-        },
-
-        growthStage: {
-            value: growthStage || "Not specified",
-            message: stageAnalysis.message
-        },
-
-        overallStatus,
-
-        temperature: {
-            status: temperatureStatus,
-            value: temperature,
-            threshold: {
-                lower: profile.coldLimit,
-                upper: profile.heatLimit
-            },
-            message:
-                temperatureStatus === "Suitable"
-                    ? "Temperature conditions are currently within the general monitoring range."
-                    : "Temperature conditions require monitoring."
-        },
-
-        humidity: {
-            status: humidityStatus,
-            value: humidity,
-            message:
-                humidityStatus === "High"
-                    ? "High humidity may increase disease pressure."
-                    : humidityStatus === "Low"
-                        ? "Low humidity may increase moisture loss."
-                        : "Humidity conditions are currently moderate."
-        },
-
-        water: {
-            status: waterStatus,
-            message:
-                waterStatus === "High Attention"
-                    ? "Monitor soil moisture closely and assess irrigation needs."
-                    : "Monitor soil moisture and rainfall before irrigation."
-        },
-
-        diseaseRisk: {
-            level: diseaseRisk,
-            message:
-                diseaseRisk === "High"
-                    ? "Environmental conditions may favor some crop diseases."
-                    : diseaseRisk === "Moderate"
-                        ? "Some disease-favorable conditions are present. Increase crop scouting."
-                        : "Current weather conditions indicate relatively low environmental disease pressure."
-        },
-
-        weather: {
-            condition: condition || "Unknown",
-            cloudCover: clouds,
-            windSpeed
-        },
-
-        recommendations,
-
-        warnings,
-
-        actions
+        level,
+        score,
+        message: messages[level],
+        reasons,
+        disclaimer:
+            "This is a preliminary weather-based screening indicator, not a diagnosis or a validated prediction of disease occurrence."
     };
 }
 
+/**
+ * Generate practical, general crop-management actions.
+ */
+function buildActions({
+    temperature,
+    humidity,
+    clouds,
+    windSpeed,
+    condition
+}) {
+    const actions = [];
+    const warnings = [];
+    const recommendations = [];
 
-// ========================================
-// EXPORT FUNCTION
-// ========================================
+    const normalizedCondition = String(condition || "")
+        .toLowerCase();
+
+    if (temperature !== null && temperature >= 35) {
+        warnings.push(
+            "High temperatures may stress susceptible crops."
+        );
+
+        actions.push(
+            "Check soil moisture early in the day and provide appropriate irrigation if available."
+        );
+    }
+
+    if (temperature !== null && temperature < 10) {
+        warnings.push(
+            "Cool conditions may affect temperature-sensitive crops."
+        );
+
+        actions.push(
+            "Check whether the crop and variety are suitable for the current temperature."
+        );
+    }
+
+    if (humidity !== null && humidity >= 85) {
+        warnings.push(
+            "High humidity may favour some plant diseases under suitable conditions."
+        );
+
+        actions.push(
+            "Inspect leaves, stems and fruits for new spots, lesions, mould or unusual discoloration."
+        );
+
+        actions.push(
+            "Where practical, avoid unnecessary overhead irrigation and maintain appropriate plant spacing."
+        );
+    }
+
+    if (
+        normalizedCondition.includes("rain") ||
+        normalizedCondition.includes("drizzle") ||
+        normalizedCondition.includes("thunderstorm")
+    ) {
+        actions.push(
+            "Check field drainage and avoid working saturated soil where this could cause compaction."
+        );
+    }
+
+    if (windSpeed !== null && windSpeed >= 10) {
+        warnings.push(
+            "Strong winds may damage vulnerable crops."
+        );
+
+        actions.push(
+            "Inspect crop supports and exposed plants for wind damage."
+        );
+    }
+
+    if (humidity !== null && humidity < 30) {
+        actions.push(
+            "Monitor soil moisture and plant wilting, particularly in young crops."
+        );
+    }
+
+    if (
+        clouds !== null &&
+        clouds <= 20 &&
+        temperature !== null &&
+        temperature >= 30
+    ) {
+        recommendations.push(
+            "Monitor heat and moisture stress during periods of strong sunshine."
+        );
+    }
+
+    if (!actions.length) {
+        actions.push(
+            "Inspect your crop regularly and compare observed conditions with its specific growing requirements."
+        );
+    }
+
+    recommendations.push(
+        "Record unusual symptoms and photograph affected plant parts to support further assessment."
+    );
+
+    recommendations.push(
+        "Confirm serious or persistent crop problems with a qualified agricultural adviser before applying pesticides."
+    );
+
+    return {
+        warnings,
+        actions,
+        recommendations
+    };
+}
+
+/**
+ * Public function used by server/routes/cropRoutes.js.
+ *
+ * @param {Object} weather - Current weather observations.
+ * @returns {Object} Crop environmental intelligence.
+ */
+function analyzeCropWeather(weather = {}) {
+    const temperature = toNumber(weather.temperature);
+    const humidity = toNumber(weather.humidity);
+    const clouds = toNumber(weather.clouds);
+    const windSpeed = toNumber(weather.windSpeed);
+
+    const condition = String(
+        weather.condition || ""
+    ).trim();
+
+    const temperatureAssessment =
+        assessTemperature(temperature);
+
+    const humidityAssessment =
+        assessHumidity(humidity);
+
+    const diseaseRisk = assessDiseaseRisk({
+        temperature,
+        humidity,
+        clouds,
+        windSpeed,
+        condition
+    });
+
+    const management = buildActions({
+        temperature,
+        humidity,
+        clouds,
+        windSpeed,
+        condition
+    });
+
+    return {
+        cropName: weather.cropName || "Unspecified crop",
+
+        growthStage: weather.growthStage || "Not specified",
+
+        temperature: {
+            value: temperature,
+            status: temperatureAssessment.status,
+            message: temperatureAssessment.message
+        },
+
+        humidity: {
+            value: humidity,
+            status: humidityAssessment.status,
+            message: humidityAssessment.message
+        },
+
+        diseaseRisk,
+
+        warnings: management.warnings,
+
+        actions: management.actions,
+
+        recommendations: management.recommendations,
+
+        analyzedAt: new Date().toISOString(),
+
+        disclaimer:
+            "SmartAgri environmental screening uses available weather observations and general rules. " +
+            "It does not confirm a disease, replace a crop-specific validated model, " +
+            "or guarantee crop suitability or yield."
+    };
+}
 
 module.exports = {
     analyzeCropWeather

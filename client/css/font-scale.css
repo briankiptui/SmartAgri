@@ -1,0 +1,144 @@
+
+/* =====================================================
+   SMARTAGRI — SITE-WIDE FONT SCALE
+   Slightly larger, clearer and more readable typography
+   Keep this stylesheet linked AFTER each page's CSS.
+   ===================================================== */
+
+html {
+    font-size: 16px;
+}
+
+body {
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+/* Main headings */
+h1 {
+    font-size: 2rem;
+    line-height: 1.3;
+}
+
+h2 {
+    font-size: 1.65rem;
+    line-height: 1.35;
+}
+
+h3 {
+    font-size: 1.35rem;
+    line-height: 1.4;
+}
+
+h4 {
+    font-size: 1.15rem;
+    line-height: 1.45;
+}
+
+/* Paragraphs and general text */
+p,
+li,
+span,
+label {
+    line-height: 1.6;
+}
+
+/* Form fields */
+input,
+select,
+textarea,
+button {
+    font-size: 15px;
+}
+
+input,
+select,
+textarea {
+    min-height: 42px;
+}
+
+/* Tables */
+table {
+    font-size: 14px;
+}
+
+th,
+td {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    line-height: 1.5;
+}
+
+/* Dashboard statistics */
+.stat-value,
+.stat-number,
+.metric-value,
+.kpi-value {
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+/* Cards */
+.card-title,
+.panel-title,
+.section-title {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+/* Navigation and sidebar */
+.sidebar a,
+.sidebar button,
+nav a {
+    font-size: 14px;
+}
+
+/* Small helper text */
+small,
+.hint,
+.helper-text,
+.muted-text {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Buttons */
+button,
+.btn,
+.button {
+    line-height: 1.4;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+    body {
+        font-size: 15px;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+    }
+
+    h2 {
+        font-size: 1.45rem;
+    }
+
+    h3 {
+        font-size: 1.2rem;
+    }
+
+    .stat-value,
+    .stat-number,
+    .metric-value,
+    .kpi-value {
+        font-size: 27px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        font-size: 14px;
+    }
+}
