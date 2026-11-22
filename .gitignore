@@ -24,4 +24,7 @@ desktop.ini
 *.temp
 
 # Runtime uploads (store production uploads separately)
+server/uploads/!.env.*.example
+
+# User-uploaded assessment images
 server/uploads/
