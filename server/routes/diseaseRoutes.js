@@ -1,9 +1,21 @@
+
 "use strict";
 
 const express = require("express");
 const multer = require("multer");
 const db = require("../db");
+const path = require("path");
+const fs = require("fs");
+const fsp = require("fs/promises");
+const crypto = require("crypto");
+
 const authMiddleware = require("../middleware/authMiddleware");
+
+const {
+    createConversation,
+    getConversationHistory,
+    saveConversationExchange
+} = require("../services/aiAssistantService");
 
 const router = express.Router();
 
@@ -20,49 +32,35 @@ const TAJIRI_BASE_URL = (
     "https://api.tajirifarm.com/diagnoses/"
 ).trim();
 
+const UPLOAD_DIRECTORY = path.join(
+    __dirname,
+    "..",
+    "uploads",
+    "ai-assessments"
+);
+
 const SUPPORTED_TAJIRI_CROPS = new Set([
-    "maize",
-    "rice",
-    "wheat",
-    "sorghum",
-    "millet",
-    "bean",
-    "peanut",
-    "soybean",
-    "sunflower",
-    "tomato",
-    "pepper",
-    "potato",
-    "sweetpotato",
-    "cabbage",
-    "onion",
-    "cucumber",
-    "eggplant",
-    "okra",
-    "pumpkin",
-    "banana",
-    "mango",
-    "citrus",
-    "papaya",
-    "pineapple",
-    "watermelon",
-    "grape",
-    "coffee",
-    "cotton",
-    "sugarcane",
-    "tobacco",
-    "cassava"
+    "maize", "rice", "wheat", "sorghum", "millet",
+    "bean", "peanut", "soybean", "sunflower",
+    "tomato", "pepper", "potato", "sweetpotato",
+    "cabbage", "onion", "cucumber", "eggplant",
+    "okra", "pumpkin", "banana", "mango", "citrus",
+    "papaya", "pineapple", "watermelon", "grape",
+    "coffee", "cotton", "sugarcane", "tobacco", "cassava"
 ]);
 
-// Images stay in memory and are never written to disk.
+// =========================================================
+// IMAGE UPLOAD CONFIGURATION
+// =========================================================
+
 const upload = multer({
     storage: multer.memoryStorage(),
 
     limits: {
         fileSize: MAX_IMAGE_BYTES,
         files: 1,
-        fields: 2,
-        parts: 3,
+        fields: 4,
+        parts: 5,
         fieldNestingDepth: 1
     },
 
@@ -81,14 +79,24 @@ const upload = multer({
     }
 });
 
-// -----------------------------------------------------
+// =========================================================
 // GENERAL HELPERS
-// -----------------------------------------------------
+// =========================================================
 
 function cleanString(value, maxLength = 200) {
     return typeof value === "string"
         ? value.trim().slice(0, maxLength)
         : "";
+}
+
+function getValidId(value) {
+    const id = Number(value);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return null;
+    }
+
+    return id;
 }
 
 function isValidImageSignature(buffer, mimeType) {
@@ -107,14 +115,8 @@ function isValidImageSignature(buffer, mimeType) {
 
     if (mimeType === "image/png") {
         const signature = Buffer.from([
-            0x89,
-            0x50,
-            0x4e,
-            0x47,
-            0x0d,
-            0x0a,
-            0x1a,
-            0x0a
+            0x89, 0x50, 0x4e, 0x47,
+            0x0d, 0x0a, 0x1a, 0x0a
         ]);
 
         return (
@@ -170,9 +172,9 @@ function extractText(value, maxLength = 1600) {
     return "";
 }
 
-// -----------------------------------------------------
-// VERIFY THE FARMER OWNS THE REGISTERED CROP
-// -----------------------------------------------------
+// =========================================================
+// OWNERSHIP CHECK
+// =========================================================
 
 async function getOwnedCrop(cropId, userId) {
     const [rows] = await db.execute(
@@ -196,9 +198,9 @@ async function getOwnedCrop(cropId, userId) {
     return rows.length ? rows[0] : null;
 }
 
-// -----------------------------------------------------
-// NORMALISE TREATMENT INFORMATION
-// -----------------------------------------------------
+// =========================================================
+// TREATMENT NORMALISATION
+// =========================================================
 
 function normaliseTreatment(value) {
     const treatment =
@@ -221,7 +223,6 @@ function normaliseTreatment(value) {
 
     const generalParts = [
         ...cleanList(treatment.immediate_actions),
-
         extractText(
             treatment.general || treatment.description,
             1200
@@ -240,19 +241,15 @@ function normaliseTreatment(value) {
             treatment.recommended_sprays
         ),
 
-        prevention: cleanList(
-            treatment.prevention
-        ),
+        prevention: cleanList(treatment.prevention),
 
-        general: generalParts
-            .join(" ")
-            .slice(0, 1600)
+        general: generalParts.join(" ").slice(0, 1600)
     };
 }
 
-// -----------------------------------------------------
-// NORMALISE PLANT.ID RESPONSES
-// -----------------------------------------------------
+// =========================================================
+// PLANT.ID RESPONSE NORMALISATION
+// =========================================================
 
 function normalisePlantIdSuggestions(result) {
     const suggestions = Array.isArray(
@@ -269,7 +266,6 @@ function normalisePlantIdSuggestions(result) {
             : null;
 
         const details = item?.details || {};
-
         const treatment = details.treatment;
 
         return {
@@ -285,16 +281,14 @@ function normalisePlantIdSuggestions(result) {
                     : Math.round(probability * 100),
 
             localName:
-                cleanString(details.local_name, 180) ||
-                null,
+                cleanString(details.local_name, 180) || null,
 
             description:
                 extractText(details.description, 1800) ||
                 "The image model did not provide a detailed description.",
 
             cause:
-                extractText(details.cause, 1400) ||
-                null,
+                extractText(details.cause, 1400) || null,
 
             treatment:
                 typeof treatment === "string"
@@ -309,9 +303,9 @@ function normalisePlantIdSuggestions(result) {
     });
 }
 
-// -----------------------------------------------------
-// NORMALISE TAJIRI RESPONSES
-// -----------------------------------------------------
+// =========================================================
+// TAJIRI RESPONSE NORMALISATION
+// =========================================================
 
 function normaliseTajiriSuggestions(data) {
     const diagnoses = Array.isArray(data?.diagnoses)
@@ -343,8 +337,7 @@ function normaliseTajiriSuggestions(data) {
                     : Math.round(probability * 100),
 
             localName:
-                cleanString(item?.name, 180) ||
-                null,
+                cleanString(item?.name, 180) || null,
 
             description:
                 cleanString(item?.description, 1800) ||
@@ -366,9 +359,9 @@ function normaliseTajiriSuggestions(data) {
     });
 }
 
-// -----------------------------------------------------
-// HANDLE IMAGE UPLOAD ERRORS
-// -----------------------------------------------------
+// =========================================================
+// UPLOAD ERROR HANDLING
+// =========================================================
 
 function handleUpload(uploadMiddleware) {
     return (req, res, next) => {
@@ -397,7 +390,7 @@ function handleUpload(uploadMiddleware) {
                 return res.status(400).json({
                     success: false,
                     message:
-                        "Upload one plant image only, with an optional crop name and observation note."
+                        "Upload one plant image only, with optional crop information and an observation note."
                 });
             }
 
@@ -411,9 +404,9 @@ function handleUpload(uploadMiddleware) {
     };
 }
 
-// -----------------------------------------------------
-// VALIDATE THE UPLOADED IMAGE
-// -----------------------------------------------------
+// =========================================================
+// IMAGE VALIDATION
+// =========================================================
 
 function validateUploadedImage(req, res) {
     if (!req.file) {
@@ -444,9 +437,9 @@ function validateUploadedImage(req, res) {
     return true;
 }
 
-// -----------------------------------------------------
-// NORMALISE CROP NAMES
-// -----------------------------------------------------
+// =========================================================
+// CROP NAME NORMALISATION
+// =========================================================
 
 function normaliseCropType(name) {
     const normalised = cleanString(name, 100)
@@ -464,9 +457,9 @@ function normaliseCropType(name) {
         : null;
 }
 
-// -----------------------------------------------------
-// PROVIDER ERROR HELPERS
-// -----------------------------------------------------
+// =========================================================
+// PROVIDER ERROR HELPER
+// =========================================================
 
 function providerErrorMessage(status, body) {
     const details = cleanString(
@@ -480,9 +473,9 @@ function providerErrorMessage(status, body) {
         `The image-analysis provider returned HTTP ${status}.`;
 }
 
-// -----------------------------------------------------
-// CALL TAJIRI VISION
-// -----------------------------------------------------
+// =========================================================
+// TAJIRI VISION
+// =========================================================
 
 async function callTajiri({
     imageBuffer,
@@ -492,25 +485,23 @@ async function callTajiri({
     notes
 }) {
     const configuredUrl = new URL(TAJIRI_BASE_URL);
-
     const urls = [configuredUrl.toString()];
 
-    // Retry the alternate route spelling if the first returns 404/405.
-    const path = configuredUrl.pathname.replace(/\/+$/, "");
+    const routePath = configuredUrl.pathname.replace(/\/+$/, "");
 
-    if (path.endsWith("/diagnoses")) {
+    if (routePath.endsWith("/diagnoses")) {
         const alternate = new URL(configuredUrl.toString());
 
         alternate.pathname =
-            `${path.slice(0, -"diagnoses".length)}diagnosis/`;
+            `${routePath.slice(0, -"diagnoses".length)}diagnosis/`;
 
         urls.push(alternate.toString());
 
-    } else if (path.endsWith("/diagnosis")) {
+    } else if (routePath.endsWith("/diagnosis")) {
         const alternate = new URL(configuredUrl.toString());
 
         alternate.pathname =
-            `${path.slice(0, -"diagnosis".length)}diagnoses/`;
+            `${routePath.slice(0, -"diagnosis".length)}diagnoses/`;
 
         urls.push(alternate.toString());
     }
@@ -591,10 +582,7 @@ async function callTajiri({
             url === urls[0]
         ) {
             lastError = new Error(
-                providerErrorMessage(
-                    response.status,
-                    body
-                )
+                providerErrorMessage(response.status, body)
             );
 
             continue;
@@ -602,10 +590,7 @@ async function callTajiri({
 
         if (!response.ok) {
             throw new Error(
-                providerErrorMessage(
-                    response.status,
-                    body
-                )
+                providerErrorMessage(response.status, body)
             );
         }
 
@@ -623,9 +608,9 @@ async function callTajiri({
         new Error("Tajiri Vision endpoint could not be found.");
 }
 
-// -----------------------------------------------------
-// CALL PLANT.ID AS A FALLBACK
-// -----------------------------------------------------
+// =========================================================
+// PLANT.ID FALLBACK
+// =========================================================
 
 async function callPlantId({ imageBuffer }) {
     const apiKey = process.env.PLANT_ID_API_KEY;
@@ -674,19 +659,302 @@ async function callPlantId({ imageBuffer }) {
 
     if (!response.ok) {
         throw new Error(
-            providerErrorMessage(
-                response.status,
-                data
-            )
+            providerErrorMessage(response.status, data)
         );
     }
 
     return data?.result || {};
 }
 
-// -----------------------------------------------------
-// MAIN IMAGE-ASSESSMENT FUNCTION
-// -----------------------------------------------------
+// =========================================================
+// BUILD ASSESSMENT MESSAGE FOR CHAT HISTORY
+// =========================================================
+
+function buildAssessmentMessage(assessment, cropName, provider) {
+    const lines = [];
+
+    lines.push(
+        `I assessed the plant photograph for ${cropName}.`
+    );
+
+    lines.push(
+        `The assessment status is ${assessment.status.replace(/_/g, " ")}.`
+    );
+
+    lines.push(`Analysis provider: ${provider}.`);
+
+    if (assessment.suggestions.length) {
+        for (const suggestion of assessment.suggestions) {
+            lines.push(
+                `Possible issue: ${suggestion.name}.`
+            );
+
+            if (suggestion.probabilityPercent !== null) {
+                lines.push(
+                    `Model confidence: ${suggestion.probabilityPercent}%.`
+                );
+            }
+
+            if (suggestion.description) {
+                lines.push(suggestion.description);
+            }
+
+            if (suggestion.cause) {
+                lines.push(
+                    `Possible cause: ${suggestion.cause}.`
+                );
+            }
+
+            const treatment = suggestion.treatment;
+
+            if (treatment?.general) {
+                lines.push(treatment.general);
+            }
+
+            if (treatment?.biological?.length) {
+                lines.push(
+                    `Biological options: ${treatment.biological.join("; ")}.`
+                );
+            }
+
+            if (treatment?.chemical?.length) {
+                lines.push(
+                    `Chemical options: ${treatment.chemical.join("; ")}.`
+                );
+            }
+
+            if (treatment?.prevention?.length) {
+                lines.push(
+                    `Prevention: ${treatment.prevention.join("; ")}.`
+                );
+            }
+        }
+    } else if (assessment.isHealthy === true) {
+        lines.push(
+            "The model did not detect a disease in this photograph. Continue monitoring the plant."
+        );
+    } else {
+        lines.push(
+            "The image did not provide enough information to identify a specific disease."
+        );
+    }
+
+    lines.push(assessment.disclaimer);
+
+    return lines.join("\n\n");
+}
+
+// =========================================================
+// PERSIST IMAGE FILE
+// =========================================================
+
+async function saveUploadedImage(file) {
+    await fsp.mkdir(UPLOAD_DIRECTORY, {
+        recursive: true
+    });
+
+    const extension =
+        file.mimetype === "image/png"
+            ? ".png"
+            : file.mimetype === "image/webp"
+                ? ".webp"
+                : ".jpg";
+
+    const filename =
+        `${crypto.randomUUID()}${extension}`;
+
+    const absolutePath = path.join(
+        UPLOAD_DIRECTORY,
+        filename
+    );
+
+    await fsp.writeFile(
+        absolutePath,
+        file.buffer,
+        { flag: "wx" }
+    );
+
+    return {
+        filename,
+        absolutePath,
+        relativePath: `ai-assessments/${filename}`,
+        mimeType: file.mimetype,
+        originalName: path.basename(
+            cleanString(file.originalname, 255) || filename
+        )
+    };
+}
+
+// =========================================================
+// DELETE AN IMAGE FILE SAFELY
+// =========================================================
+
+async function removeUploadedImage(absolutePath) {
+    if (!absolutePath) {
+        return;
+    }
+
+    const resolvedPath = path.resolve(absolutePath);
+    const resolvedDirectory = path.resolve(UPLOAD_DIRECTORY);
+
+    if (
+        !resolvedPath.startsWith(
+            resolvedDirectory + path.sep
+        )
+    ) {
+        throw new Error(
+            "Refusing to delete a file outside the AI assessment directory."
+        );
+    }
+
+    await fsp.unlink(resolvedPath).catch(error => {
+        if (error.code !== "ENOENT") {
+            throw error;
+        }
+    });
+}
+
+// =========================================================
+// SAVE IMAGE ASSESSMENT TO CONVERSATION
+// =========================================================
+
+async function persistAssessmentConversation({
+    userId,
+    conversationId,
+    question,
+    answer,
+    image
+}) {
+    let activeConversationId = conversationId;
+    let createdConversation = false;
+
+    if (!activeConversationId) {
+        const conversation = await createConversation(
+            userId,
+            question
+        );
+
+        if (!conversation?.id) {
+            throw new Error(
+                "Unable to create the image assessment conversation."
+            );
+        }
+
+        activeConversationId = Number(conversation.id);
+        createdConversation = true;
+
+    } else {
+        const history = await getConversationHistory(
+            userId,
+            activeConversationId
+        );
+
+        if (history === null) {
+            const error = new Error("Conversation not found.");
+            error.statusCode = 404;
+            throw error;
+        }
+    }
+
+    let savedImage = null;
+
+    try {
+        savedImage = await saveUploadedImage(image);
+
+        await saveConversationExchange(
+            userId,
+            activeConversationId,
+            question,
+            answer,
+            {
+                messageType: "image",
+                attachmentPath: savedImage.relativePath,
+                attachmentName: savedImage.originalName,
+                attachmentMimeType: savedImage.mimeType
+            }
+        );
+
+        // Find the ID of the image message for protected retrieval.
+        const [rows] = await db.execute(
+            `SELECT m.id
+             FROM ai_messages m
+             INNER JOIN ai_conversations c
+                ON c.id = m.conversation_id
+             WHERE c.id = ?
+               AND c.user_id = ?
+               AND m.role = 'user'
+               AND m.attachment_path = ?
+             ORDER BY m.id DESC
+             LIMIT 1`,
+            [
+                activeConversationId,
+                userId,
+                savedImage.relativePath
+            ]
+        );
+
+        if (!rows.length) {
+            throw new Error(
+                "The saved image message could not be located."
+            );
+        }
+
+        return {
+            conversationId: activeConversationId,
+            messageId: rows[0].id,
+            imageUrl: `/api/disease/images/${rows[0].id}`,
+            createdConversation
+        };
+
+    } catch (error) {
+        if (savedImage?.absolutePath) {
+            try {
+                await removeUploadedImage(
+                    savedImage.absolutePath
+                );
+            } catch (cleanupError) {
+                console.error(
+                    "Image cleanup failed:",
+                    cleanupError
+                );
+            }
+        }
+
+        // Do not delete a conversation that existed before this request.
+        if (createdConversation) {
+            try {
+                const [messageRows] = await db.execute(
+                    `SELECT COUNT(*) AS total
+                     FROM ai_messages
+                     WHERE conversation_id = ?`,
+                    [activeConversationId]
+                );
+
+                if (Number(messageRows[0]?.total || 0) === 0) {
+                    const [result] = await db.execute(
+                        `DELETE FROM ai_conversations
+                         WHERE id = ?
+                           AND user_id = ?`,
+                        [activeConversationId, userId]
+                    );
+
+                    void result;
+                }
+            } catch (cleanupError) {
+                console.error(
+                    "Empty conversation cleanup failed:",
+                    cleanupError
+                );
+            }
+        }
+
+        throw error;
+    }
+}
+
+// =========================================================
+// MAIN IMAGE ASSESSMENT
+// =========================================================
 
 async function runImageAssessment(req, res, crop) {
     if (!validateUploadedImage(req, res)) {
@@ -708,10 +976,38 @@ async function runImageAssessment(req, res, crop) {
         180
     );
 
+    const userId = getValidId(req.user?.id);
+
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: "Please sign in again."
+        });
+    }
+
+    const conversationId =
+        req.body?.conversationId
+            ? getValidId(req.body.conversationId)
+            : null;
+
+    if (
+        req.body?.conversationId &&
+        !conversationId
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid conversation ID."
+        });
+    }
+
     let providerName = "Tajiri Vision";
     let suggestions = [];
     let isHealthy = null;
     let extraDisclaimer = "";
+
+    // -------------------------------------------------
+    // PRIMARY PROVIDER
+    // -------------------------------------------------
 
     try {
         const result = await callTajiri({
@@ -722,9 +1018,7 @@ async function runImageAssessment(req, res, crop) {
             notes
         });
 
-        if (
-            result?.image_analysis?.is_plant === false
-        ) {
+        if (result?.image_analysis?.is_plant === false) {
             return res.status(422).json({
                 success: false,
                 message:
@@ -742,8 +1036,7 @@ async function runImageAssessment(req, res, crop) {
                 `Image quality note: ${qualityIssue} `;
         }
 
-        suggestions =
-            normaliseTajiriSuggestions(result);
+        suggestions = normaliseTajiriSuggestions(result);
 
         const health = cleanString(
             result?.crop_health,
@@ -762,14 +1055,17 @@ async function runImageAssessment(req, res, crop) {
             tajiriError.message
         );
 
-        // Use Plant.id only if it is configured.
         if (!process.env.PLANT_ID_API_KEY) {
             return res.status(503).json({
                 success: false,
                 message:
-                    `The crop disease service is temporarily unavailable. ${tajiriError.message} Plant.id fallback is not available unless PLANT_ID_API_KEY has usable credits.`
+                    `The crop disease service is temporarily unavailable. ${tajiriError.message} Plant.id fallback is not configured.`
             });
         }
+
+        // -------------------------------------------------
+        // FALLBACK PROVIDER
+        // -------------------------------------------------
 
         try {
             const result = await callPlantId({
@@ -803,6 +1099,10 @@ async function runImageAssessment(req, res, crop) {
         }
     }
 
+    // -------------------------------------------------
+    // DETERMINE ASSESSMENT STATUS
+    // -------------------------------------------------
+
     let status = "uncertain";
 
     if (isHealthy === true) {
@@ -823,13 +1123,133 @@ async function runImageAssessment(req, res, crop) {
         notes: notes || null,
 
         disclaimer:
-            `${extraDisclaimer}This is an AI-generated image assessment, not a confirmed diagnosis. Model confidence is not diagnostic certainty; similar symptoms can have different causes, and results depend on crop variety, image quality, and local conditions. Confirm the problem with a qualified agricultural extension officer before applying pesticides or other treatments. Always follow the product label and local requirements.`
+            `${extraDisclaimer}This is an AI-generated image assessment, not a confirmed diagnosis. Model confidence is not diagnostic certainty. Similar symptoms can have different causes, and results depend on crop variety, image quality, and local conditions. Confirm the problem with a qualified agricultural extension officer before applying pesticides or other treatments. Always follow the product label and local requirements.`
     };
 
-    return res.json({
+    // -------------------------------------------------
+    // SAVE REGISTERED CROP ASSESSMENT
+    // -------------------------------------------------
+
+    if (crop?.id) {
+        const topSuggestion = suggestions
+            .filter(item => item && item.name)
+            .sort(
+                (a, b) =>
+                    (Number(b.probability) || 0) -
+                    (Number(a.probability) || 0)
+            )[0];
+
+        const confidence =
+            topSuggestion &&
+            Number.isFinite(Number(topSuggestion.probability))
+                ? Math.max(
+                    0,
+                    Math.min(
+                        100,
+                        Number(topSuggestion.probability) * 100
+                    )
+                )
+                : null;
+
+        try {
+            await db.execute(
+                `INSERT INTO disease_assessments
+                    (
+                        crop_id,
+                        status,
+                        is_healthy,
+                        provider,
+                        disease_name,
+                        confidence,
+                        suggestions,
+                        notes
+                    )
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    crop.id,
+                    status,
+                    isHealthy,
+                    providerName,
+                    topSuggestion?.name || null,
+                    confidence,
+                    JSON.stringify(suggestions),
+                    notes || null
+                ]
+            );
+
+        } catch (saveError) {
+            console.error(
+                "Unable to save crop disease assessment:",
+                saveError
+            );
+
+            return res.status(500).json({
+                success: false,
+                message:
+                    "The image was assessed, but SmartAgri could not save the assessment history."
+            });
+        }
+    }
+
+    // -------------------------------------------------
+    // SAVE IMAGE AND ASSESSMENT IN CHAT HISTORY
+    // -------------------------------------------------
+
+    const question =
+        cleanString(req.body?.question, 1500) ||
+        (
+            notes
+                ? `Please assess this ${cropName} photograph. ${notes}`
+                : `Please assess this plant photograph and identify any visible health problems. Crop: ${cropName}.`
+        );
+
+    const answer = buildAssessmentMessage(
+        assessment,
+        cropName,
+        providerName
+    );
+
+    let persistence;
+
+    try {
+        persistence = await persistAssessmentConversation({
+            userId,
+            conversationId,
+            question,
+            answer,
+            image: req.file
+        });
+
+    } catch (error) {
+        console.error(
+            "Image conversation persistence error:",
+            error
+        );
+
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message:
+                error.statusCode === 404
+                    ? "Conversation not found."
+                    : "The image was assessed, but SmartAgri could not save it to your conversation history."
+        });
+    }
+
+    // -------------------------------------------------
+    // RETURN ASSESSMENT
+    // -------------------------------------------------
+
+    return res.status(200).json({
         success: true,
+        message: "Plant image assessment completed.",
 
         provider: providerName,
+
+        conversationId: persistence.conversationId,
+
+        messageId: persistence.messageId,
+
+        imageUrl: persistence.imageUrl,
 
         crop: {
             id: crop?.id ?? null,
@@ -845,26 +1265,28 @@ async function runImageAssessment(req, res, crop) {
     });
 }
 
-// -----------------------------------------------------
-// DIAGNOSTIC ENDPOINT
+// =========================================================
+// DISEASE SERVICE STATUS
 // GET /api/disease/status
-// -----------------------------------------------------
+// =========================================================
 
 router.get("/status", (req, res) => {
-    res.json({
+    return res.json({
         success: true,
-
-        service:
-            "SmartAgri plant image assessment",
+        service: "SmartAgri plant image assessment",
 
         primaryProvider:
-            "Tajiri Vision (public beta; availability and rate limits may change)",
+            "Tajiri Vision",
 
         primaryProviderConfigured:
             Boolean(TAJIRI_BASE_URL),
 
         fallbackProviderConfigured:
             Boolean(process.env.PLANT_ID_API_KEY),
+
+        conversationPersistence: true,
+
+        protectedImageRetrieval: true,
 
         supportedImageTypes: [
             "image/jpeg",
@@ -876,10 +1298,152 @@ router.get("/status", (req, res) => {
     });
 });
 
-// -----------------------------------------------------
+// =========================================================
+// PROTECTED SAVED IMAGE RETRIEVAL
+// GET /api/disease/images/:messageId
+// =========================================================
+
+router.get(
+    "/images/:messageId",
+    authMiddleware,
+    async (req, res) => {
+        try {
+            const userId = getValidId(req.user?.id);
+            const messageId = getValidId(req.params.messageId);
+
+            if (!userId) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Please sign in again."
+                });
+            }
+
+            if (!messageId) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid image message ID."
+                });
+            }
+
+            // Verify that the image belongs to a conversation
+            // owned by the currently authenticated farmer.
+            const [rows] = await db.execute(
+                `SELECT
+                    m.attachment_path,
+                    m.attachment_name,
+                    m.attachment_mime_type
+                 FROM ai_messages m
+                 INNER JOIN ai_conversations c
+                    ON c.id = m.conversation_id
+                 WHERE m.id = ?
+                   AND m.role = 'user'
+                   AND m.message_type = 'image'
+                   AND c.user_id = ?
+                 LIMIT 1`,
+                [messageId, userId]
+            );
+
+            if (!rows.length || !rows[0].attachment_path) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Image not found."
+                });
+            }
+
+            const relativePath = rows[0].attachment_path;
+
+            // Only accept files saved in the dedicated
+            // AI assessment directory.
+            const expectedPrefix = "ai-assessments/";
+
+            if (!relativePath.startsWith(expectedPrefix)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Invalid image storage path."
+                });
+            }
+
+            const filename = path.basename(relativePath);
+
+            if (
+                filename !== relativePath.substring(
+                    expectedPrefix.length
+                )
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Invalid image storage path."
+                });
+            }
+
+            const absolutePath = path.resolve(
+                UPLOAD_DIRECTORY,
+                filename
+            );
+
+            const resolvedDirectory = path.resolve(
+                UPLOAD_DIRECTORY
+            );
+
+            if (
+                !absolutePath.startsWith(
+                    resolvedDirectory + path.sep
+                )
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Invalid image storage path."
+                });
+            }
+
+            await fsp.access(
+                absolutePath,
+                fs.constants.R_OK
+            );
+
+            res.setHeader(
+                "Content-Type",
+                rows[0].attachment_mime_type ||
+                    "application/octet-stream"
+            );
+
+            res.setHeader(
+                "Content-Disposition",
+                "inline"
+            );
+
+            res.setHeader(
+                "Cache-Control",
+                "private, no-store"
+            );
+
+            return res.sendFile(absolutePath);
+
+        } catch (error) {
+            if (error.code === "ENOENT") {
+                return res.status(404).json({
+                    success: false,
+                    message: "The saved image file could not be found."
+                });
+            }
+
+            console.error(
+                "Saved AI image retrieval error:",
+                error
+            );
+
+            return res.status(500).json({
+                success: false,
+                message: "Unable to retrieve this image."
+            });
+        }
+    }
+);
+
+// =========================================================
 // ANALYSE AN UNREGISTERED PLANT
 // POST /api/disease/analyze
-// -----------------------------------------------------
+// =========================================================
 
 router.post(
     "/analyze",
@@ -908,32 +1472,37 @@ router.post(
     }
 );
 
-// -----------------------------------------------------
+// =========================================================
 // ANALYSE A REGISTERED CROP
 // POST /api/disease/crops/:id/analyze
-// -----------------------------------------------------
+// =========================================================
 
 router.post(
     "/crops/:id/analyze",
     authMiddleware,
     handleUpload(upload.single("image")),
     async (req, res) => {
-        const cropId = Number(req.params.id);
+        const cropId = getValidId(req.params.id);
+        const userId = getValidId(req.user?.id);
 
-        if (
-            !Number.isInteger(cropId) ||
-            cropId <= 0
-        ) {
+        if (!cropId) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid crop ID."
             });
         }
 
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please sign in again."
+            });
+        }
+
         try {
             const crop = await getOwnedCrop(
                 cropId,
-                req.user.id
+                userId
             );
 
             if (!crop) {
@@ -964,5 +1533,24 @@ router.post(
         }
     }
 );
+
+// =========================================================
+// UNKNOWN DISEASE ENDPOINT
+// =========================================================
+
+router.use((req, res) => {
+    console.warn(
+        "UNMATCHED DISEASE ROUTE:",
+        req.method,
+        req.originalUrl
+    );
+
+    return res.status(404).json({
+        success: false,
+        message: "Disease endpoint not found.",
+        method: req.method,
+        path: req.originalUrl
+    });
+});
 
 module.exports = router;

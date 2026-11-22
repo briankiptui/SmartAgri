@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,9 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#143d2b">
 
-    <title>SmartAgri | Overview</title>
+    <title>SmartAgri | Agricultural Intelligence</title>
 
     <link rel="stylesheet" href="css/dashboard.css">
+    <!-- AI Farming Assistant styles -->
+    <link rel="stylesheet" href="css/ai-assistant.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +19,10 @@
 </head>
 
 <body>
+
+<!-- Decorative photo layers: JavaScript crossfades between these without affecting dashboard content. -->
+<div class="farm-backdrop farm-backdrop--first" id="farmBackdropA" aria-hidden="true"></div>
+<div class="farm-backdrop farm-backdrop--second" id="farmBackdropB" aria-hidden="true"></div>
 
 <div class="dashboard-shell">
 
@@ -81,6 +88,18 @@
                 <span class="nav-icon" aria-hidden="true">✳</span>
                 <span>Crop Intelligence</span>
             </a>
+            <a
+    href="reports.html"
+    class="nav-link"
+    title="Reports"
+>
+    <span class="nav-icon" aria-hidden="true">▥</span>
+    <span>Reports</span>
+</a>
+<a href="farm-calendar.html" title="Farm Calendar">
+    <span class="nav-icon">▦</span>
+   
+</a>
 
             <a
                 href="#weatherSection"
@@ -228,9 +247,7 @@
                         </h2>
 
                         <p>
-                            View your farm summary and check the latest
-                            available weather conditions for your
-                            registered farm locations.
+                            Monitor your farms, explore crop intelligence, and make informed decisions with the latest information available to your account.
                         </p>
 
                         <div class="welcome-actions">
@@ -358,6 +375,71 @@
 
             </section>
 
+            <!-- PREMIUM HYBRID: AGRICULTURAL INTELLIGENCE CENTER -->
+            <section id="intelligenceSection" class="intelligence-section" aria-labelledby="intelligenceTitle">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-kicker">SMART AGRICULTURAL INTELLIGENCE</span>
+                        <h2 id="intelligenceTitle">AI Intelligence Center</h2>
+                        <p>Review your crop records and open the disease assessment workspace when you're ready to analyze a plant image.</p>
+                    </div>
+                    <a class="button button-primary intelligence-action" href="crop-intelligence.html">Analyze a crop <span>→</span></a>
+                </div>
+                <div class="intelligence-grid">
+                    <article class="intelligence-feature content-card">
+                        <div class="intelligence-feature-icon" aria-hidden="true">✳</div>
+                        <div class="intelligence-feature-copy">
+                            <span class="section-kicker">CROP DISEASE ASSESSMENT</span>
+                            <h3>Turn crop observations into next steps</h3>
+                            <p>Submit a crop image in Crop Intelligence to receive the available model assessment, confidence information, and recommended follow-up actions.</p>
+                            <a class="intelligence-text-link" href="crop-intelligence.html">Open Crop Intelligence <span>↗</span></a>
+                        </div>
+                        <div class="intelligence-status-pill"><span></span> Assessment workspace</div>
+                    </article>
+                    <article class="intelligence-mini-card content-card">
+                        <div class="mini-card-top"><span class="mini-icon">♧</span><span class="section-kicker">YOUR CROP RECORDS</span></div>
+                        <strong id="intelligenceCropCount">—</strong>
+                        <p>Registered crops available in your account</p>
+                        <a href="crops.html" class="intelligence-text-link">Review crops <span>→</span></a>
+                    </article>
+                    <article class="intelligence-mini-card intelligence-guidance content-card">
+                        <div class="mini-card-top"><span class="mini-icon mini-icon-amber">◎</span><span class="section-kicker">RESPONSIBLE GUIDANCE</span></div>
+                        <h3>Verify before treating</h3>
+                        <p>AI image results are preliminary assessments, not confirmed diagnoses. Check symptoms in the field and consult a qualified agricultural officer before applying treatment.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- SMARTAGRI CHARTS: DATA-DRIVEN OVERVIEW -->
+            <section id="performanceCharts" class="performance-charts-section" aria-labelledby="performanceChartsTitle">
+                <div class="section-heading-row charts-section-heading">
+                    <div>
+                        <span class="section-kicker">YOUR FARM DATA</span>
+                        <h2 id="performanceChartsTitle">Crop health &amp; weekly performance</h2>
+                        <p>Explore recorded crop status and recent planting activity. Charts update when your dashboard data loads.</p>
+                    </div>
+                </div>
+                <div class="performance-charts-grid">
+                    <article class="content-card chart-card">
+                        <div class="chart-card-heading">
+                            <div><span class="section-kicker">CROP MONITORING</span><h3>Crop health overview</h3></div>
+                            <span class="chart-badge">Live records</span>
+                        </div>
+                        <p class="chart-description">Counts crops by their recorded status. Unknown or missing status is shown separately.</p>
+                        <div class="chart-canvas-wrap"><canvas id="cropHealthChart" role="img" aria-label="Bar chart of crop status counts"></canvas></div>
+                        <p id="cropHealthChartNote" class="chart-note" aria-live="polite">Waiting for crop records…</p>
+                    </article>
+                    <article class="content-card chart-card">
+                        <div class="chart-card-heading">
+                            <div><span class="section-kicker">RECENT ACTIVITY</span><h3>Weekly farm performance</h3></div>
+                            <span class="chart-badge">Last 7 weeks</span>
+                        </div>
+                        <p class="chart-description">Uses crop planting dates as a transparent activity indicator; it is not a yield or profit measurement.</p>
+                        <div class="chart-canvas-wrap"><canvas id="weeklyPerformanceChart" role="img" aria-label="Line chart of crop planting activity over the last seven weeks"></canvas></div>
+                        <p id="weeklyPerformanceChartNote" class="chart-note" aria-live="polite">Waiting for crop records…</p>
+                    </article>
+                </div>
+            </section>
 
             <!-- ========================================
                  CURRENT WEATHER BY FARM REGION
@@ -496,7 +578,12 @@
 
 <div class="toast" id="dashboardToast" role="status" aria-live="polite"></div>
 
-<script src="js/dashboard.js"></script>
+<!-- Existing dashboard scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+<script src="js/dashboard.js" defer></script>
+
+<!-- SmartAgri AI Farming Assistant -->
+<script src="js/ai-assistant.js" defer></script>
 
 </body>
 </html>

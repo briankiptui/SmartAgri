@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#143d2b">
+
+    <title>SmartAgri | Reports</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="css/reports.css">
+</head>
+
+<body>
+
+    <div class="reports-shell">
+
+        <!-- TOP NAVIGATION -->
+
+        <header class="reports-topbar">
+
+            <a
+                class="reports-brand"
+                href="dashboard.html"
+                aria-label="SmartAgri dashboard"
+            >
+                <span class="brand-mark">✳</span>
+
+                <span>
+                    <strong>Smart<span>Agri</span></strong>
+                    <small>FARMER PORTAL</small>
+                </span>
+            </a>
+
+            <nav class="top-actions" aria-label="Page navigation">
+
+                <a href="dashboard.html">Dashboard</a>
+
+                <a href="farms.html">My Farms</a>
+
+                <a href="crops.html">My Crops</a>
+
+                <button
+                    type="button"
+                    id="reportsLogoutBtn"
+                    class="logout-button"
+                >
+                    Log out
+                </button>
+
+            </nav>
+
+        </header>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="reports-main">
+
+            <!-- INTRODUCTION -->
+
+            <section class="reports-intro">
+
+                <div>
+
+                    <span class="eyebrow">
+                        SMARTAGRI WORKSPACE
+                    </span>
+
+                    <h1>Reports &amp; insights</h1>
+
+                    <p>
+                        Generate reports from your saved farm, crop,
+                        disease assessment and AI conversation records.
+                    </p>
+
+                </div>
+
+                <div class="intro-mark" aria-hidden="true">
+                    ▤
+                </div>
+
+            </section>
+
+
+            <!-- REPORT BUILDER -->
+
+            <section class="report-builder card">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="eyebrow">REPORT BUILDER</span>
+                        <h2>Choose what to review</h2>
+                    </div>
+
+                    <span class="live-label">
+                        <i></i>
+                        Live database records
+                    </span>
+
+                </div>
+
+
+                <div class="builder-grid">
+
+                    <label class="field field-wide">
+
+                        <span>Report type</span>
+
+                        <select id="reportType">
+
+                            <option value="farm">
+                                Farm Report
+                            </option>
+
+                            <option value="crop-production">
+                                Crop Production Report
+                            </option>
+
+                            <option value="disease">
+                                Disease Report
+                            </option>
+
+                            <option value="farm-performance">
+                                Farm Performance Report
+                            </option>
+
+                            <option value="ai-insights">
+                                AI Farming Insights Report
+                            </option>
+
+                        </select>
+
+                    </label>
+
+
+                    <label class="field">
+
+                        <span>
+                            Start date
+                            <small>Optional</small>
+                        </span>
+
+                        <input
+                            type="date"
+                            id="startDate"
+                        >
+
+                    </label>
+
+
+                    <label class="field">
+
+                        <span>
+                            End date
+                            <small>Optional</small>
+                        </span>
+
+                        <input
+                            type="date"
+                            id="endDate"
+                        >
+
+                    </label>
+
+                </div>
+
+
+                <p
+                    class="filter-hint"
+                    id="filterHint"
+                >
+                    The date range applies to the farm registration date.
+                </p>
+
+
+                <div class="builder-actions">
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="generateReportBtn"
+                    >
+                        <span>↗</span>
+                        Generate preview
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="clearFiltersBtn"
+                    >
+                        Clear filters
+                    </button>
+
+                    <span
+                        class="builder-status"
+                        id="builderStatus"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        Choose a report and generate a preview.
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- REPORT PREVIEW -->
+
+            <section
+                class="preview-section"
+                aria-labelledby="previewTitle"
+            >
+
+                <div class="section-heading preview-heading">
+
+                    <div>
+
+                        <span class="eyebrow">REPORT PREVIEW</span>
+
+                        <h2 id="previewTitle">
+                            Your report will appear here
+                        </h2>
+
+                    </div>
+
+
+                    <div
+                        class="export-actions"
+                        id="exportActions"
+                        hidden
+                    >
+
+                        <button
+                            type="button"
+                            class="btn btn-outline"
+                            id="exportPdfBtn"
+                        >
+                            ↓ Export PDF
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-excel"
+                            id="exportExcelBtn"
+                        >
+                            ↓ Export Excel
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUMMARY CARDS -->
+
+                <div
+                    class="summary-grid"
+                    id="summaryGrid"
+                >
+
+                    <article class="summary-card summary-placeholder">
+
+                        <span>REPORT SUMMARY</span>
+
+                        <strong>—</strong>
+
+                        <small>
+                            Generate a preview to see your data
+                        </small>
+
+                    </article>
+
+
+                    <article class="summary-card summary-placeholder">
+
+                        <span>RECORDS</span>
+
+                        <strong>—</strong>
+
+                        <small>
+                            Live records from your account
+                        </small>
+
+                    </article>
+
+
+                    <article class="summary-card summary-placeholder">
+
+                        <span>DATE RANGE</span>
+
+                        <strong>—</strong>
+
+                        <small>
+                            Optional filters
+                        </small>
+
+                    </article>
+
+                </div>
+
+
+                <!-- REPORT DESCRIPTION -->
+
+                <div
+                    class="report-description card"
+                    id="reportDescription"
+                    hidden
+                ></div>
+
+
+                <!-- REPORT TABLE -->
+
+                <div class="data-card card">
+
+                    <div class="data-card-heading">
+
+                        <div>
+
+                            <h3>Report records</h3>
+
+                            <p id="recordsCount">
+                                No report generated yet
+                            </p>
+
+                        </div>
+
+                        <span class="data-tag">
+                            PRIVATE TO YOUR ACCOUNT
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="table-wrap"
+                        id="tableWrap"
+                    >
+
+                        <div class="empty-state">
+
+                            <span class="empty-icon">▤</span>
+
+                            <strong>
+                                Nothing to preview yet
+                            </strong>
+
+                            <p>
+                                Select a report type above and choose
+                                Generate preview.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REPORT NOTES -->
+
+                <div
+                    class="report-notes card"
+                    id="reportNotes"
+                    hidden
+                >
+
+                    <h3>Report notes</h3>
+
+                    <ul id="reportNotesList"></ul>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+
+            <footer class="reports-footer">
+
+                <span>
+                    SMARTAGRI <b>•</b> FARMER PORTAL
+                </span>
+
+                <span>
+                    Better observations. Better decisions.
+                </span>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- TOAST -->
+
+    <div
+        class="reports-toast"
+        id="reportsToast"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <script src="js/reports.js" defer></script>
+
+</body>
+</html>

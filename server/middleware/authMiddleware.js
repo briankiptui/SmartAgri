@@ -1,3 +1,5 @@
+"use strict";
+
 const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
@@ -29,6 +31,7 @@ const authMiddleware = (req, res, next) => {
             process.env.JWT_SECRET
         );
 
+        // Attach authenticated user information.
         req.user = decoded;
 
         next();

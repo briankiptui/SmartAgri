@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#143d2b">
+
+    <title>SmartAgri | Agricultural Intelligence</title>
+
+    <link rel="stylesheet" href="css/dashboard.css">
+    <!-- AI Farming Assistant styles -->
+    <link rel="stylesheet" href="css/ai-assistant.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- Decorative photo layers: JavaScript crossfades between these without affecting dashboard content. -->
+<div class="farm-backdrop farm-backdrop--first" id="farmBackdropA" aria-hidden="true"></div>
+<div class="farm-backdrop farm-backdrop--second" id="farmBackdropB" aria-hidden="true"></div>
+
+<div class="dashboard-shell">
+
+    <!-- ================================================
+         VERTICAL ICON NAVIGATION
+    ================================================ -->
+
+    <aside class="sidebar" aria-label="Main navigation">
+
+        <a class="brand" href="dashboard.html" title="SmartAgri overview">
+            <span class="brand-logo">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M24 40V25"/>
+                    <path d="M24 30C11 29 7 19 8 9c11-1 21 5 20 18"/>
+                    <path d="M24 24C24 12 33 6 42 7c1 11-6 19-18 20"/>
+                </svg>
+            </span>
+
+            <span class="brand-text">
+                <strong>Smart<span>Agri</span></strong>
+                <small>FARMER PORTAL</small>
+            </span>
+        </a>
+
+        <div class="nav-section-label">WORKSPACE</div>
+
+        <nav class="side-nav">
+
+            <a
+                href="#overview"
+                class="nav-link active"
+                data-scroll-target="overview"
+                title="Overview"
+                aria-current="page"
+            >
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span>Overview</span>
+            </a>
+
+            <a
+                href="farms.html"
+                class="nav-link"
+                title="My Farms"
+            >
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span>My Farms</span>
+            </a>
+
+            <a
+                href="crops.html"
+                class="nav-link"
+                title="My Crops"
+            >
+                <span class="nav-icon" aria-hidden="true">♧</span>
+                <span>My Crops</span>
+            </a>
+
+            <a
+                href="crop-intelligence.html"
+                class="nav-link"
+                title="Crop Intelligence"
+            >
+                <span class="nav-icon" aria-hidden="true">✳</span>
+                <span>Crop Intelligence</span>
+            </a>
+            <a
+    href="reports.html"
+    class="nav-link"
+    title="Reports"
+>
+    <span class="nav-icon" aria-hidden="true">▥</span>
+    <span>Reports</span>
+</a>
+<a href="farm-calendar.html" title="Farm Calendar">
+    <span class="nav-icon">▦</span>
+   
+</a>
+
+            <a
+                href="#weatherSection"
+                class="nav-link"
+                data-scroll-target="weatherSection"
+                title="Regional Weather"
+            >
+                <span class="nav-icon" aria-hidden="true">☼</span>
+                <span>Regional Weather</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <nav class="side-nav side-nav-bottom">
+
+            <button
+                type="button"
+                class="nav-link nav-button"
+                id="settingsBtn"
+                title="Account Details"
+                aria-label="Account details"
+            >
+                <span class="nav-icon" aria-hidden="true">⚙</span>
+                <span>Account Details</span>
+            </button>
+
+            <button
+                type="button"
+                class="nav-link nav-button logout-link"
+                id="logoutBtn"
+                title="Log Out"
+                aria-label="Log out"
+            >
+                <span class="nav-icon" aria-hidden="true">↗</span>
+                <span>Log Out</span>
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            SMARTAGRI <span>•</span> FARMER PORTAL
+        </div>
+
+    </aside>
+
+
+    <!-- ================================================
+         MAIN WORKSPACE
+    ================================================ -->
+
+    <main class="main-area">
+
+        <!-- Top header -->
+
+        <header class="topbar">
+
+            <div class="topbar-heading">
+                <span class="breadcrumb">
+                    WORKSPACE <span>/</span> DASHBOARD
+                </span>
+
+                <h1>Farm overview</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="today-chip">
+                    <span class="today-icon">▦</span>
+                    <span id="currentDate">Loading date...</span>
+                </div>
+
+                <button
+                    type="button"
+                    class="profile-button"
+                    id="profileButton"
+                    aria-label="Open account details"
+                >
+                    <span class="avatar" id="userAvatar">F</span>
+
+                    <span class="profile-text">
+                        <strong id="userName">Farmer</strong>
+                        <small id="userRole">Farmer account</small>
+                    </span>
+
+                    <span class="profile-chevron">⌄</span>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- ============================================
+             HORIZONTAL WORKSPACE TABS
+        ============================================= -->
+
+        <nav class="workspace-tabs" aria-label="Dashboard sections">
+
+            <a
+                class="workspace-tab active"
+                href="#overview"
+                data-scroll-target="overview"
+                aria-current="page"
+            >
+                <span class="tab-mark">⌂</span>
+                Overview
+            </a>
+
+            <a
+                class="workspace-tab"
+                href="#weatherSection"
+                data-scroll-target="weatherSection"
+            >
+                <span class="tab-mark">☼</span>
+                Current Weather
+            </a>
+
+        </nav>
+
+
+        <!-- ============================================
+             PAGE CONTENT: OVERVIEW AND WEATHER ONLY
+        ============================================= -->
+
+        <div class="page-content">
+
+            <!-- Overview -->
+
+            <section id="overview">
+
+                <div class="welcome-banner">
+
+                    <div class="welcome-copy">
+
+                        <div class="welcome-eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            YOUR FARM AT A GLANCE
+                        </div>
+
+                        <h2>
+                            Welcome
+                            <span id="welcomeName">Farmer</span>.
+                        </h2>
+
+                        <p>
+                            Monitor your farms, explore crop intelligence, and make informed decisions with the latest information available to your account.
+                        </p>
+
+                        <div class="welcome-actions">
+                            <a href="farms.html" class="button button-light">
+                                Manage Farms <span>→</span>
+                            </a>
+
+                            <a href="#weatherSection"
+                               class="button button-glass"
+                               data-scroll-target="weatherSection">
+                                Check Regional Weather <span>→</span>
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <div class="welcome-art" aria-hidden="true">
+                        <div class="art-ring art-ring-one"></div>
+                        <div class="art-ring art-ring-two"></div>
+                        <div class="art-sun"></div>
+
+                        <svg class="art-plant art-plant-one" viewBox="0 0 160 220">
+                            <path d="M80 208C77 142 65 83 23 32 76 22 125 50 132 99 138 144 104 178 80 208Z"/>
+                            <path d="M80 208C83 146 100 96 132 99M76 157 47 106M88 133 116 89M69 117 52 68"/>
+                        </svg>
+
+                        <svg class="art-plant art-plant-two" viewBox="0 0 160 220">
+                            <path d="M80 208C78 151 45 105 21 83 34 34 80 14 119 39 151 60 139 114 80 208Z"/>
+                            <path d="M80 208C89 142 110 88 119 39M85 167 42 117M98 124 130 86"/>
+                        </svg>
+                    </div>
+
+                </div>
+
+
+                <!-- Overview statistics -->
+
+                <div class="section-heading-row">
+
+                    <div>
+                        <span class="section-kicker">AT A GLANCE</span>
+                        <h2>Your farm summary</h2>
+                    </div>
+
+                    <span class="updated-label">
+                        <span class="status-pulse"></span>
+                        <span id="dataStatus">Loading live data</span>
+                    </span>
+
+                </div>
+
+
+                <section class="stats-grid" aria-label="Farm overview statistics">
+
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+                            <span class="stat-label">TOTAL FARMS</span>
+                            <span class="stat-icon stat-icon-green">▤</span>
+                        </div>
+
+                        <div class="stat-value" id="totalFarms">—</div>
+
+                        <div class="stat-bottom">
+                            <span class="stat-note">Registered farm records</span>
+                            <a href="farms.html">View farms <span>→</span></a>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+                            <span class="stat-label">REGISTERED CROPS</span>
+                            <span class="stat-icon stat-icon-olive">♧</span>
+                        </div>
+
+                        <div class="stat-value" id="totalCrops">—</div>
+
+                        <div class="stat-bottom">
+                            <span class="stat-note">Crop records</span>
+                            <a href="crops.html">View crops <span>→</span></a>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+                            <span class="stat-label">TOTAL LAND</span>
+                            <span class="stat-icon stat-icon-blue">⌗</span>
+                        </div>
+
+                        <div class="stat-value stat-value-land" id="totalLand">—</div>
+
+                        <div class="stat-bottom">
+                            <span class="stat-note">Converted to acres</span>
+                            <a href="farms.html">Land details <span>→</span></a>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-top">
+                            <span class="stat-label">REGIONS MONITORED</span>
+                            <span class="stat-icon stat-icon-amber">⌖</span>
+                        </div>
+
+                        <div class="stat-value" id="regionCount">—</div>
+
+                        <div class="stat-bottom">
+                            <span class="stat-note">Unique farm locations</span>
+                            <a href="#weatherSection" data-scroll-target="weatherSection">
+                                View weather <span>→</span>
+                            </a>
+                        </div>
+
+                    </article>
+
+                </section>
+
+            </section>
+
+            <!-- PREMIUM HYBRID: AGRICULTURAL INTELLIGENCE CENTER -->
+            <section id="intelligenceSection" class="intelligence-section" aria-labelledby="intelligenceTitle">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-kicker">SMART AGRICULTURAL INTELLIGENCE</span>
+                        <h2 id="intelligenceTitle">AI Intelligence Center</h2>
+                        <p>Review your crop records and open the disease assessment workspace when you're ready to analyze a plant image.</p>
+                    </div>
+                    <a class="button button-primary intelligence-action" href="crop-intelligence.html">Analyze a crop <span>→</span></a>
+                </div>
+                <div class="intelligence-grid">
+                    <article class="intelligence-feature content-card">
+                        <div class="intelligence-feature-icon" aria-hidden="true">✳</div>
+                        <div class="intelligence-feature-copy">
+                            <span class="section-kicker">CROP DISEASE ASSESSMENT</span>
+                            <h3>Turn crop observations into next steps</h3>
+                            <p>Submit a crop image in Crop Intelligence to receive the available model assessment, confidence information, and recommended follow-up actions.</p>
+                            <a class="intelligence-text-link" href="crop-intelligence.html">Open Crop Intelligence <span>↗</span></a>
+                        </div>
+                        <div class="intelligence-status-pill"><span></span> Assessment workspace</div>
+                    </article>
+                    <article class="intelligence-mini-card content-card">
+                        <div class="mini-card-top"><span class="mini-icon">♧</span><span class="section-kicker">YOUR CROP RECORDS</span></div>
+                        <strong id="intelligenceCropCount">—</strong>
+                        <p>Registered crops available in your account</p>
+                        <a href="crops.html" class="intelligence-text-link">Review crops <span>→</span></a>
+                    </article>
+                    <article class="intelligence-mini-card intelligence-guidance content-card">
+                        <div class="mini-card-top"><span class="mini-icon mini-icon-amber">◎</span><span class="section-kicker">RESPONSIBLE GUIDANCE</span></div>
+                        <h3>Verify before treating</h3>
+                        <p>AI image results are preliminary assessments, not confirmed diagnoses. Check symptoms in the field and consult a qualified agricultural officer before applying treatment.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- SMARTAGRI CHARTS: DATA-DRIVEN OVERVIEW -->
+            <section id="performanceCharts" class="performance-charts-section" aria-labelledby="performanceChartsTitle">
+                <div class="section-heading-row charts-section-heading">
+                    <div>
+                        <span class="section-kicker">YOUR FARM DATA</span>
+                        <h2 id="performanceChartsTitle">Crop health &amp; weekly performance</h2>
+                        <p>Explore recorded crop status and recent planting activity. Charts update when your dashboard data loads.</p>
+                    </div>
+                </div>
+                <div class="performance-charts-grid">
+                    <article class="content-card chart-card">
+                        <div class="chart-card-heading">
+                            <div><span class="section-kicker">CROP MONITORING</span><h3>Crop health overview</h3></div>
+                            <span class="chart-badge">Live records</span>
+                        </div>
+                        <p class="chart-description">Counts crops by their recorded status. Unknown or missing status is shown separately.</p>
+                        <div class="chart-canvas-wrap"><canvas id="cropHealthChart" role="img" aria-label="Bar chart of crop status counts"></canvas></div>
+                        <p id="cropHealthChartNote" class="chart-note" aria-live="polite">Waiting for crop records…</p>
+                    </article>
+                    <article class="content-card chart-card">
+                        <div class="chart-card-heading">
+                            <div><span class="section-kicker">RECENT ACTIVITY</span><h3>Weekly farm performance</h3></div>
+                            <span class="chart-badge">Last 7 weeks</span>
+                        </div>
+                        <p class="chart-description">Uses crop planting dates as a transparent activity indicator; it is not a yield or profit measurement.</p>
+                        <div class="chart-canvas-wrap"><canvas id="weeklyPerformanceChart" role="img" aria-label="Line chart of crop planting activity over the last seven weeks"></canvas></div>
+                        <p id="weeklyPerformanceChartNote" class="chart-note" aria-live="polite">Waiting for crop records…</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========================================
+                 CURRENT WEATHER BY FARM REGION
+            ========================================= -->
+
+            <section id="weatherSection">
+
+                <div class="section-heading-row weather-section-heading">
+
+                    <div>
+                        <span class="section-kicker">LOCAL CONDITIONS</span>
+                        <h2>Current weather by region</h2>
+                        <p>
+                            Weather is grouped by the locations
+                            saved in your registered farms.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="card-link"
+                        id="refreshWeatherBtn"
+                        style="border:0;background:transparent;cursor:pointer;"
+                    >
+                        Refresh weather <span>↻</span>
+                    </button>
+
+                </div>
+
+
+                <div
+                    class="dashboard-grid weather-region-grid"
+                    id="weatherRegions"
+                    style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));"
+                    aria-live="polite"
+                >
+
+                    <div class="content-card weather-card">
+                        <div class="loading-state">
+                            <span class="loading-spinner"></span>
+                            Loading regional weather...
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer class="page-footer">
+                <span>SMARTAGRI <b>•</b> FARMER PORTAL</span>
+                <span>Better observations. Better decisions.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ================================================
+     ACCOUNT DETAILS
+================================================= -->
+
+<div class="modal-backdrop" id="accountModal" hidden>
+
+    <section
+        class="account-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="accountModalTitle"
+    >
+
+        <button
+            type="button"
+            class="modal-close"
+            id="closeAccountModal"
+            aria-label="Close account details"
+        >×</button>
+
+        <span class="section-kicker">YOUR ACCOUNT</span>
+
+        <h2 id="accountModalTitle">Account details</h2>
+
+        <p class="modal-intro">
+            Information associated with your SmartAgri farmer account.
+        </p>
+
+        <div class="account-details">
+
+            <div>
+                <span>Full name</span>
+                <strong id="accountName">Farmer</strong>
+            </div>
+
+            <div>
+                <span>Farmer ID</span>
+                <strong id="accountFarmerId">Not available</strong>
+            </div>
+
+            <div>
+                <span>Email</span>
+                <strong id="accountEmail">Not provided</strong>
+            </div>
+
+            <div>
+                <span>Phone</span>
+                <strong id="accountPhone">Not provided</strong>
+            </div>
+
+            <div>
+                <span>Location</span>
+                <strong id="accountLocation">Not provided</strong>
+            </div>
+
+            <div>
+                <span>Role</span>
+                <strong id="accountRole">Farmer</strong>
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="button button-primary modal-done"
+            id="accountDoneBtn"
+        >
+            Done
+        </button>
+
+    </section>
+
+</div>
+
+
+<div class="toast" id="dashboardToast" role="status" aria-live="polite"></div>
+
+<!-- Existing dashboard scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+<script src="js/dashboard.js" defer></script>
+
+<!-- SmartAgri AI Farming Assistant -->
+<script src="js/ai-assistant.js" defer></script>
+
+</body>
+</html>

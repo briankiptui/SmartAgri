@@ -10,7 +10,11 @@ const pool = mysql.createPool({
 
     waitForConnections: true,
     connectionLimit: 10,
-    queueLimit: 0
+        queueLimit: 0,
+
+    // Preserve MySQL DATE values as YYYY-MM-DD strings.
+    // Prevents timezone-related date shifting.
+    dateStrings: ["DATE"]
 });
 
 // Test database connection

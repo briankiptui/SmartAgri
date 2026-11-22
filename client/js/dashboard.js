@@ -348,11 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const role = user.role || "Farmer";
 
         setText(elements.userName, fullName);
-
-        setText(
-            elements.userRole,
-            titleCase(role)
-        );
+        setText(elements.userRole, titleCase(role));
 
         setText(
             elements.welcomeName,
@@ -414,7 +410,6 @@ document.addEventListener("DOMContentLoaded", () => {
         state.farms.forEach(farm => {
             const location = getFarmLocation(farm);
 
-            // A real location is needed to retrieve weather.
             if (!location || !String(location).trim()) {
                 return;
             }
@@ -434,6 +429,425 @@ document.addEventListener("DOMContentLoaded", () => {
         return Array.from(regions.values()).sort(
             (a, b) => a.location.localeCompare(b.location)
         );
+    }
+
+
+    // =====================================================
+    // DASHBOARD CHARTS
+    // =====================================================
+
+    let cropHealthChartInstance = null;
+    let weeklyPerformanceChartInstance = null;
+
+    function getHealthSummary() {
+        return (
+            state.dashboard.healthSummary ||
+            state.dashboard.health_summary ||
+            state.dashboard.diseaseSummary ||
+            state.dashboard.disease_summary ||
+            {}
+        );
+    }
+
+    function getSummaryNumber(summary, keys, fallback = 0) {
+        for (const key of keys) {
+            if (
+                summary[key] !== undefined &&
+                summary[key] !== null &&
+                isNumber(summary[key])
+            ) {
+                return Number(summary[key]);
+            }
+        }
+
+        return fallback;
+    }
+
+    function getWeeklyPlantingData() {
+        const raw =
+            state.dashboard.weeklyPlanting ||
+            state.dashboard.weekly_planting ||
+            state.dashboard.plantingActivity ||
+            state.dashboard.planting_activity ||
+            [];
+
+        return Array.isArray(raw) ? raw : [];
+    }
+
+    function getDateFromRecord(record) {
+        return (
+            record.date ||
+            record.day ||
+            record.planting_date ||
+            record.plantingDate ||
+            record.week ||
+            ""
+        );
+    }
+
+    function getCountFromRecord(record) {
+        const value =
+            record.count ??
+            record.total ??
+            record.crop_count ??
+            record.cropCount ??
+            record.plantings ??
+            0;
+
+        return Number(value) || 0;
+    }
+
+    function formatDateLabel(value) {
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return String(value);
+        }
+
+        return date.toLocaleDateString("en-KE", {
+            weekday: "short",
+            day: "numeric"
+        });
+    }
+
+    function getLastSevenDays() {
+        const days = [];
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(today.getDate() - i);
+
+            days.push(date);
+        }
+
+        return days;
+    }
+
+    function dateKey(value) {
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        return [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0")
+        ].join("-");
+    }
+
+    function renderDashboardCharts() {
+        const healthCanvas = $("cropHealthChart");
+        const weeklyCanvas = $("weeklyPerformanceChart");
+
+        if (!healthCanvas || !weeklyCanvas) return;
+
+        const healthNote = $("cropHealthChartNote");
+        const weeklyNote = $("weeklyPerformanceChartNote");
+
+        if (typeof Chart === "undefined") {
+            if (healthNote) {
+                healthNote.textContent =
+                    "Charts could not load. Check your internet connection and refresh the page.";
+            }
+
+            if (weeklyNote) {
+                weeklyNote.textContent =
+                    "The chart library did not load. Refresh the page when online.";
+            }
+
+            return;
+        }
+
+        // -------------------------------------------------
+        // CROP HEALTH CHART
+        // Uses saved AI assessment summary from the API.
+        // -------------------------------------------------
+
+        const summary = getHealthSummary();
+
+        const totalCrops = state.crops.length;
+
+        const healthy = getSummaryNumber(
+            summary,
+            ["healthy", "healthyCrops", "healthy_crops"],
+            0
+        );
+
+        const possibleDisease = getSummaryNumber(
+            summary,
+            [
+                "possibleDisease",
+                "possible_disease",
+                "diseased",
+                "diseaseDetected",
+                "disease_detected"
+            ],
+            0
+        );
+
+        const uncertain = getSummaryNumber(
+            summary,
+            ["uncertain", "uncertainCrops", "uncertain_crops"],
+            0
+        );
+
+        const assessed = getSummaryNumber(
+            summary,
+            ["assessed", "totalAssessed", "total_assessed"],
+            healthy + possibleDisease + uncertain
+        );
+
+        const notAssessed = getSummaryNumber(
+            summary,
+            [
+                "notAssessed",
+                "not_assessed",
+                "unassessed"
+            ],
+            Math.max(0, totalCrops - assessed)
+        );
+
+        const healthLabels = [
+            "Healthy",
+            "Possible disease",
+            "Uncertain",
+            "Not assessed"
+        ];
+
+        const healthValues = [
+            healthy,
+            possibleDisease,
+            uncertain,
+            notAssessed
+        ];
+
+        if (cropHealthChartInstance) {
+            cropHealthChartInstance.destroy();
+        }
+
+        cropHealthChartInstance = new Chart(healthCanvas, {
+            type: "bar",
+
+            data: {
+                labels: healthLabels,
+
+                datasets: [{
+                    label: "Number of crops",
+                    data: healthValues,
+
+                    backgroundColor: [
+                        "#3d8b58",
+                        "#d97757",
+                        "#e2b75c",
+                        "#9baa9f"
+                    ],
+
+                    borderColor: [
+                        "#28663f",
+                        "#b95d3d",
+                        "#bd9138",
+                        "#82958a"
+                    ],
+
+                    borderWidth: 1,
+                    borderRadius: 7,
+                    maxBarThickness: 48
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                ` ${context.parsed.y} crop${context.parsed.y === 1 ? "" : "s"}`
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#405548",
+                            autoSkip: false,
+                            maxRotation: 35,
+                            minRotation: 0
+                        },
+
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0,
+                            color: "#405548"
+                        },
+
+                        grid: {
+                            color: "#e7eee8"
+                        }
+                    }
+                }
+            }
+        });
+
+        if (healthNote) {
+            healthNote.textContent =
+                `${assessed} of ${totalCrops} crops have saved disease assessments. Results are AI assessments, not confirmed diagnoses.`;
+        }
+
+
+        // -------------------------------------------------
+        // WEEKLY PERFORMANCE CHART
+        // Uses planting activity from the last seven days.
+        // -------------------------------------------------
+
+        const days = getLastSevenDays();
+        const weeklyRecords = getWeeklyPlantingData();
+
+        const weeklyCounts = days.map(day => {
+            const expectedKey = dateKey(day);
+
+            const matchingRecord = weeklyRecords.find(record => {
+                const recordDate = getDateFromRecord(record);
+
+                return (
+                    recordDate &&
+                    dateKey(recordDate) === expectedKey
+                );
+            });
+
+            if (matchingRecord) {
+                return getCountFromRecord(matchingRecord);
+            }
+
+            // Fallback: count crop records using their
+            // planting dates when API activity is unavailable.
+            return state.crops.filter(crop => {
+                const rawDate =
+                    crop.planting_date ||
+                    crop.plantingDate ||
+                    crop.date_planted ||
+                    crop.datePlanted;
+
+                return rawDate && dateKey(rawDate) === expectedKey;
+            }).length;
+        });
+
+        const datedCropCount = weeklyCounts.reduce(
+            (total, count) => total + count,
+            0
+        );
+
+        if (weeklyPerformanceChartInstance) {
+            weeklyPerformanceChartInstance.destroy();
+        }
+
+        weeklyPerformanceChartInstance = new Chart(weeklyCanvas, {
+            type: "line",
+
+            data: {
+                labels: days.map(formatDateLabel),
+
+                datasets: [{
+                    label: "Crop records planted",
+                    data: weeklyCounts,
+
+                    borderColor: "#2c7a4b",
+                    backgroundColor: "rgba(61,139,88,.14)",
+
+                    fill: true,
+                    tension: 0.32,
+
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: "#2c7a4b"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: context =>
+                                ` ${context.parsed.y} crop record${context.parsed.y === 1 ? "" : "s"}`
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#405548",
+                            maxRotation: 0
+                        },
+
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0,
+                            color: "#405548"
+                        },
+
+                        grid: {
+                            color: "#e7eee8"
+                        }
+                    }
+                }
+            }
+        });
+
+        if (weeklyNote) {
+            weeklyNote.textContent = datedCropCount
+                ? `${datedCropCount} crop planting record${datedCropCount === 1 ? "" : "s"} recorded over the last seven days. This represents planting activity, not crop yield.`
+                : "No crop planting records were recorded over the last seven days. Add or update planting dates to see activity here.";
+        }
+    }
+
+
+    // =====================================================
+    // INTELLIGENCE SUMMARY
+    // =====================================================
+
+    function renderIntelligenceSummary() {
+        const count = $("intelligenceCropCount");
+
+        if (count) {
+            count.textContent = number(state.crops.length, 0);
+        }
+
+        renderDashboardCharts();
     }
 
 
@@ -500,6 +914,8 @@ document.addEventListener("DOMContentLoaded", () => {
             elements.regionCount,
             getRegions().length
         );
+
+        renderIntelligenceSummary();
     }
 
 
@@ -512,8 +928,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return null;
         }
 
-        // Support OpenWeather-style responses and the
-        // weather object returned by SmartAgri's crop API.
         const weather =
             raw.weather &&
             !Array.isArray(raw.weather) &&
@@ -578,8 +992,6 @@ document.addEventListener("DOMContentLoaded", () => {
             weather.sys?.country ||
             "";
 
-        // Do not treat an empty object as a successful
-        // weather observation.
         if (
             !isNumber(temperature) &&
             !isNumber(humidity) &&
@@ -605,10 +1017,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // EXISTING DASHBOARD WEATHER FALLBACK
     // =====================================================
 
-    function getDashboardWeatherForRegion(
-        region,
-        regions
-    ) {
+    function getDashboardWeatherForRegion(region, regions) {
         const raw = state.dashboard.weather;
 
         if (!raw) return null;
@@ -617,7 +1026,6 @@ document.addEventListener("DOMContentLoaded", () => {
             ? raw
             : [raw];
 
-        // Prefer a weather result that identifies the region.
         const matchingWeather = weatherList.find(item => {
             const normalized = normalizeWeather(item);
 
@@ -635,9 +1043,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return matchingWeather;
         }
 
-        // If the dashboard API supplies only one weather
-        // observation and the farmer has one region, it can
-        // be used for that region.
         if (
             regions.length === 1 &&
             weatherList.length === 1
@@ -654,7 +1059,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     function findCropForRegion(region) {
-        // First, match using the farm ID.
         for (const farm of region.farms) {
             const farmId = farm.id;
 
@@ -683,8 +1087,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // If the API response does not include farm_id,
-        // use the linked farm name as a fallback.
         for (const farm of region.farms) {
             const farmName = getFarmName(farm);
 
@@ -707,7 +1109,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // Last fallback: match the crop's stored location.
         return state.crops.find(crop => {
             const location =
                 crop.farm_location ||
@@ -726,10 +1127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // FETCH WEATHER FOR ONE REGION
     // =====================================================
 
-    async function fetchRegionWeather(
-        region,
-        regions
-    ) {
+    async function fetchRegionWeather(region, regions) {
         const dashboardWeather =
             getDashboardWeatherForRegion(region, regions);
 
@@ -737,8 +1135,6 @@ document.addEventListener("DOMContentLoaded", () => {
             normalizeWeather(dashboardWeather);
 
         if (matchedWeather) {
-            // Never assign a differently named regional
-            // observation to another region.
             return {
                 weather: matchedWeather,
                 message: ""
@@ -989,7 +1385,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // =====================================================
-    // EMPTY STATE
+    // EMPTY WEATHER STATE
     // =====================================================
 
     function renderWeatherEmpty(
@@ -1021,7 +1417,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <a
                         class="button button-primary"
-                        href="${href}"
+                        href="${escapeHTML(href)}"
                     >${escapeHTML(buttonText)} →</a>
                 </div>
             </article>
@@ -1081,8 +1477,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 `;
             }
 
-            // One lookup per distinct region, not one lookup
-            // for every farm located in the same area.
             const results = await Promise.all(
                 regions.map(async region => ({
                     region,
@@ -1207,8 +1601,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
 
-            // Dashboard summary and any general weather
-            // supplied by the existing dashboard endpoint.
+            // Dashboard summary and weather.
             if (dashboardResult.status === "fulfilled") {
                 state.dashboard = unwrapObject(
                     dashboardResult.value
@@ -1256,6 +1649,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (state.redirecting) return;
 
             renderOverview();
+            renderShowcase();
 
             if (problems.length) {
                 console.warn(
@@ -1285,6 +1679,247 @@ document.addEventListener("DOMContentLoaded", () => {
             state.loading = false;
         }
     }
+
+
+    // =====================================================
+    // DYNAMIC FARM AND CROP SHOWCASE
+    // =====================================================
+
+    let previousFarmSignature = "";
+    let previousCropSignature = "";
+
+    function pickFeatured(records, previousSignature, limit = 3) {
+        const shuffled = [...records];
+
+        for (let index = shuffled.length - 1; index > 0; index--) {
+            const randomIndex = Math.floor(Math.random() * (index + 1));
+
+            [shuffled[index], shuffled[randomIndex]] =
+                [shuffled[randomIndex], shuffled[index]];
+        }
+
+        if (
+            records.length > limit &&
+            shuffled.slice(0, limit)
+                .map(item => item.id)
+                .join("|") === previousSignature
+        ) {
+            shuffled.push(shuffled.shift());
+        }
+
+        const selected = shuffled.slice(0, limit);
+
+        return {
+            selected,
+            signature: selected.map(item => item.id).join("|")
+        };
+    }
+
+    function cropVisual(name) {
+        const value = String(name || "").toLowerCase();
+
+        if (value.includes("maize") || value.includes("corn")) return "🌽";
+        if (value.includes("tomato")) return "🍅";
+        if (value.includes("potato")) return "🥔";
+        if (value.includes("sunflower")) return "🌻";
+        if (value.includes("wheat") || value.includes("rice")) return "🌾";
+        if (value.includes("bean") || value.includes("gram") || value.includes("pea")) return "🫘";
+
+        return "🌱";
+    }
+
+    function farmSizeLabel(farm) {
+        if (!isNumber(farm.size)) return "Size not recorded";
+
+        return `${number(farm.size)} ${String(farm.size_unit || "acres")}`;
+    }
+
+    function renderShowcase() {
+        const farmContainer = $("featuredFarms");
+        const cropContainer = $("featuredCrops");
+
+        if (!farmContainer || !cropContainer) return;
+
+        const farmPick = pickFeatured(
+            state.farms,
+            previousFarmSignature
+        );
+
+        const cropPick = pickFeatured(
+            state.crops,
+            previousCropSignature
+        );
+
+        previousFarmSignature = farmPick.signature;
+        previousCropSignature = cropPick.signature;
+
+        farmContainer.innerHTML = farmPick.selected.length
+            ? farmPick.selected.map(farm => {
+                const name = getFarmName(farm);
+                const location = getFarmLocation(farm) || "Location not recorded";
+                const farmId = farm.id;
+
+                const cropCount = state.crops.filter(crop =>
+                    String(
+                        crop.farm_id ??
+                        crop.farmId ??
+                        crop.farm?.id ??
+                        ""
+                    ) === String(farmId)
+                ).length;
+
+                return `
+                    <article class="showcase-item">
+
+                        <div class="showcase-art showcase-art-farm" aria-hidden="true">
+                            🌿
+                        </div>
+
+                        <div class="showcase-item-copy">
+                            <h4>${escapeHTML(name)}</h4>
+
+                            <p>⌖ ${escapeHTML(location)}</p>
+
+                            <div class="showcase-tags">
+                                <span>${escapeHTML(farmSizeLabel(farm))}</span>
+                                <span>
+                                    ${cropCount} linked crop${cropCount === 1 ? "" : "s"}
+                                </span>
+                            </div>
+                        </div>
+
+                        <a
+                            class="showcase-item-arrow"
+                            href="farms.html"
+                            aria-label="View farms"
+                        >↗</a>
+
+                    </article>
+                `;
+            }).join("")
+            : `
+                <div class="showcase-empty">
+                    <strong>No farms yet</strong>
+                    <p>Add your first farm to see it here.</p>
+                    <a href="farms.html">Register a farm →</a>
+                </div>
+            `;
+
+        cropContainer.innerHTML = cropPick.selected.length
+            ? cropPick.selected.map(crop => {
+                const name =
+                    crop.crop_name ||
+                    crop.cropName ||
+                    crop.name ||
+                    crop.crop_type ||
+                    crop.type ||
+                    "Unnamed crop";
+
+                const variety =
+                    crop.variety ||
+                    crop.crop_variety ||
+                    "Variety not specified";
+
+                const stage =
+                    crop.growth_stage ||
+                    crop.growthStage ||
+                    crop.stage ||
+                    crop.status ||
+                    "Stage not recorded";
+
+                const farm = state.farms.find(item =>
+                    String(item.id) === String(
+                        crop.farm_id ??
+                        crop.farmId ??
+                        crop.farm?.id
+                    )
+                );
+
+                const farmName = farm
+                    ? getFarmName(farm)
+                    : (
+                        crop.farm_name ||
+                        crop.farmName ||
+                        "Farm not linked"
+                    );
+
+                return `
+                    <article class="showcase-item">
+
+                        <div class="showcase-art showcase-art-crop" aria-hidden="true">
+                            ${cropVisual(name)}
+                        </div>
+
+                        <div class="showcase-item-copy">
+                            <h4>${escapeHTML(name)}</h4>
+
+                            <p>
+                                ${escapeHTML(variety)}
+                                ·
+                                ${escapeHTML(farmName)}
+                            </p>
+
+                            <div class="showcase-tags">
+                                <span>${escapeHTML(stage)}</span>
+                            </div>
+                        </div>
+
+                        <a
+                            class="showcase-item-arrow"
+                            href="crops.html"
+                            aria-label="View crops"
+                        >↗</a>
+
+                    </article>
+                `;
+            }).join("")
+            : `
+                <div class="showcase-empty">
+                    <strong>No crops yet</strong>
+                    <p>Register a crop to see it featured here.</p>
+                    <a href="crops.html">Add a crop →</a>
+                </div>
+            `;
+    }
+
+
+    // =====================================================
+    // REFRESH DASHBOARD
+    // =====================================================
+
+    $("refreshDashboardBtn")?.addEventListener(
+        "click",
+        async event => {
+            const button = event.currentTarget;
+
+            if (state.loading) return;
+
+            button.disabled = true;
+            button.textContent = "Refreshing…";
+
+            try {
+                await loadDashboard();
+
+                if (!state.redirecting) {
+                    showToast(
+                        "Dashboard refreshed with your latest records."
+                    );
+                }
+            } catch (error) {
+                if (!state.redirecting) {
+                    showToast(
+                        error.message || "Refresh failed.",
+                        "error"
+                    );
+                }
+            } finally {
+                button.disabled = false;
+
+                button.innerHTML =
+                    '<span aria-hidden="true">↻</span> Refresh dashboard';
+            }
+        }
+    );
 
 
     // =====================================================
@@ -1375,7 +2010,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 `#${targetId}`
             );
 
-            // Keep workspace tabs synchronized.
             document.querySelectorAll(
                 ".workspace-tab"
             ).forEach(tab => {
@@ -1391,7 +2025,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            // Keep the icon rail synchronized.
             document.querySelectorAll(
                 ".side-nav .nav-link[data-scroll-target]"
             ).forEach(item => {
